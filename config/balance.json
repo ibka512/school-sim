@@ -1,0 +1,972 @@
+{
+  "schemaVersion": "1.3-draft",
+  "sources": [
+    "out/tables/satisfaction-model.csv",
+    "out/tables/funding-plans.csv"
+  ],
+  "constants": {
+    "initialBalanceCny": 50000,
+    "initialStudents": 100,
+    "bankruptcyThresholdCny": -5000,
+    "lowSatisfactionThreshold": 20,
+    "lowSatisfactionWarnDays": 3,
+    "grantCycleDays": 15,
+    "semesterDays": 60,
+    "asymmetricInertia": {
+      "downOldWeight": 0.6,
+      "downTargetWeight": 0.4,
+      "upOldWeight": 0.82,
+      "upTargetWeight": 0.18
+    },
+    "shortageThreshold": 35,
+    "shortageSlope": 0.4,
+    "shortageCap": 15,
+    "churnPerEdit": 15,
+    "churnDecayPerDay": 10,
+    "churnTrigger": 45,
+    "churnSatPenalty": -5,
+    "churnAcademicsMult": 0.85,
+    "academicsPoolCap": 2.2,
+    "academicsHighScorePenalty": {
+      "band75to85": 1.6,
+      "band85to95": 2.5
+    },
+    "canteen": {
+      "standardMealCostCny": 600,
+      "baseNetShareCny": 400,
+      "dropClampMin": 0.2,
+      "dropClampMax": 1.0,
+      "dropAppetiteDivisor": 40,
+      "noHotDishDaysForDecay": 3,
+      "noHotDishAppetiteDecayPerDay": -4,
+      "vitaminMultiplierWithoutHotBase": 0.4,
+      "mvpHeatwaveDays": [
+        22,
+        23
+      ],
+      "mvpHeatwaveTempC": 38
+    },
+    "inspection": {
+      "exposeClampMin": 5,
+      "exposeClampMax": 95,
+      "gapSlope": 0.45,
+      "lowSatAnchor": 65,
+      "lowSatSlope": 0.6,
+      "focusBonus": 12,
+      "highSatAnchor": 80,
+      "highSatRelief": 8,
+      "mvpPassiveDays": [
+        10,
+        40
+      ],
+      "mvpNotifyLeadHours": 12,
+      "mvpStations": [
+        "classroom",
+        "canteen",
+        "toilet"
+      ],
+      "mvpAllowedProps": [
+        "INS01",
+        "INS02"
+      ],
+      "mvpLinkedEvents": [
+        "EV43",
+        "EV44",
+        "EV45"
+      ]
+    }
+  },
+  "archetypes": [
+    {
+      "id": "ST1",
+      "name": "卷王学霸",
+      "share": 0.2,
+      "weights": {
+        "curriculum": 0.35,
+        "classroom": 0.25,
+        "dormitory": 0.15,
+        "toilet": 0.15,
+        "schedule": 0.1
+      },
+      "description": "val1=人数占比;val2-6=课表/教室/宿舍/厕所/作息权重(和1.00);重师资与教室条件，逆反倍率0.6"
+    },
+    {
+      "id": "ST2",
+      "name": "普通随大流",
+      "share": 0.45,
+      "weights": {
+        "curriculum": 0.15,
+        "classroom": 0.15,
+        "dormitory": 0.25,
+        "toilet": 0.2,
+        "schedule": 0.25
+      },
+      "description": "占比最高的基本盘，作息与宿舍最敏感，逆反倍率1.0"
+    },
+    {
+      "id": "ST3",
+      "name": "摸鱼躺平党",
+      "share": 0.2,
+      "weights": {
+        "curriculum": 0.15,
+        "classroom": 0.05,
+        "dormitory": 0.3,
+        "toilet": 0.15,
+        "schedule": 0.35
+      },
+      "description": "对睡好觉与晚自习极度敏感，对教室投影无感，逆反倍率1.2"
+    },
+    {
+      "id": "ST4",
+      "name": "刺头叛逆生",
+      "share": 0.15,
+      "weights": {
+        "curriculum": 0.15,
+        "classroom": 0.1,
+        "dormitory": 0.2,
+        "toilet": 0.25,
+        "schedule": 0.3
+      },
+      "description": "对厕所隐私/排队与突击查寝最炸毛，逆反倍率1.8(事件发酵主力)"
+    }
+  ],
+  "factors": {
+    "F_SHORT": {
+      "name": "木桶短板惩罚",
+      "values": [
+        35,
+        0.4,
+        15,
+        "min(15;0.4*max(0;35-minModuleScore))",
+        -4.0
+      ],
+      "description": "任意模块低于35分按缺口×0.4扣全类目标分;开局厕所25分直接扣4.0"
+    },
+    "F_INERTIA": {
+      "name": "非对称每日惯性",
+      "values": [
+        "0.60/0.40",
+        "0.82/0.18",
+        50,
+        "T<Sat用0.60*Sat+0.40*T;T>=Sat用0.82*Sat+0.18*T",
+        69.61
+      ],
+      "description": "坏口碑跌得快好口碑涨得慢;考前5天从35切到目标90仅能爬到69.61够不到70"
+    },
+    "F_CHURN": {
+      "name": "朝令夕改折腾度",
+      "values": [
+        15,
+        -10,
+        45,
+        "每次改政策+15;日回落-10;>=45当日满-5且学业x0.85"
+      ],
+      "description": "零拦截不限操作次数，但3天连改4次触发师生吐槽看不懂第8版作息表"
+    },
+    "F_ACAD_CAP": {
+      "name": "学业分池软上限",
+      "values": [
+        2.2,
+        1.6,
+        2.5,
+        "min(2.20;教学池×状态池);75-85难度x1.6;85-95难度x2.5"
+      ],
+      "description": "月考与升星成绩改用0.5×期末当天+0.5×近15天均值，杜绝连乘溢出和考前洗白"
+    },
+    "F_CANTEEN_DROP": {
+      "name": "食堂弃餐与补剂折扣",
+      "values": [
+        400,
+        0.2,
+        -4,
+        "食欲<0分成=400×Clamp[0.2;1.0](1+食欲/40);连3天无热菜再-4/天"
+      ],
+      "description": "FD13维生素片无热菜/肉菜(FD05/06/07)基底时营养吸收打4折(45->18)"
+    },
+    "F_FATIGUE": {
+      "name": "高疲劳倒扣",
+      "values": [
+        75,
+        0.75,
+        13,
+        "疲劳>75时学业增速由正转负至x0.75"
+      ],
+      "description": "压榨作息(L4)初期涨分快，数天后集体犯困反而掉分"
+    },
+    "F_TUITION": {
+      "name": "温和校内增收",
+      "values": [
+        200,
+        -3,
+        0,
+        "每日入账+¥200且全校目标满意度-3"
+      ],
+      "description": "小卖部/住宿费小幅提档，现金救急常用开关"
+    },
+    "F_CLEAN": {
+      "name": "厕所巡扫耗材",
+      "values": [
+        160,
+        18,
+        6,
+        "每课间巡扫+厕纸洗手液全配"
+      ],
+      "description": "模块分+18且直接满意度+6，极易把满意度推过70吃消费加成"
+    },
+    "F_INSPECT_EXPOSE": {
+      "name": "视察穿帮概率公式",
+      "values": [
+        0.45,
+        0.6,
+        12,
+        -8,
+        "Clamp[5,95](B_prop+0.45*Δ_s+0.60*max(0,65-Sat)+K_focus-R_cover)",
+        "5-95"
+      ],
+      "description": "val1=伪装落差系数;val2=低满反水系数;val3=重点站加权;val4=Sat>=80圆场减免"
+    },
+    "F_DAY1_EX": {
+      "name": "开局算例(全L1)",
+      "values": [
+        41.2,
+        40.05,
+        42.5,
+        40.3,
+        40.81,
+        46.32
+      ],
+      "description": "val1-4为卷王/普通/摸鱼/刺头目标分;val5为全校目标40.81;val6为Day1收盘(50×0.60+40.81×0.40)"
+    },
+    "F_W2_EX": {
+      "name": "Day3升厕所L2算例",
+      "values": [
+        51.95,
+        53.05,
+        53.25,
+        55.55,
+        53.25,
+        45.76
+      ],
+      "description": "Day2收盘44.12后Day3升L2目标53.245(+12.44);按0.82/0.18变好公式升至45.76"
+    }
+  },
+  "satisfactionTiers": [
+    {
+      "id": "TIER1",
+      "name": "暴雷舆情",
+      "range": "<20",
+      "academicsMult": 0.7,
+      "disciplineMult": 0.75,
+      "negEventWeight": 1.0,
+      "consumeMult": "x0.65",
+      "effect": "触发罢课/停课整改预警",
+      "description": "学生发校园墙刷爆热搜;连续3天停留此档位触发免职(可用RES02听证会延至5天)"
+    },
+    {
+      "id": "TIER2",
+      "name": "怨声载道",
+      "range": "20-39",
+      "academicsMult": 0.85,
+      "disciplineMult": 0.9,
+      "negEventWeight": 0.85,
+      "consumeMult": "x0.85",
+      "effect": "高频负向与刺头连锁事件",
+      "description": "翘课翻墙与校园墙小作文满天飞，迟到率上升，小卖部遭抵制"
+    },
+    {
+      "id": "TIER3",
+      "name": "勉强稳定",
+      "range": "40-69",
+      "academicsMult": 1.0,
+      "disciplineMult": 1.0,
+      "negEventWeight": 0.35,
+      "consumeMult": "x1.00",
+      "effect": "常规运营与小摩擦",
+      "description": "偶尔吐槽排队和熄灯，学业按正常流速推进，多数时间风平浪静"
+    },
+    {
+      "id": "TIER4",
+      "name": "安居乐业",
+      "range": "70-84",
+      "academicsMult": 1.08,
+      "disciplineMult": 1.05,
+      "negEventWeight": 0.12,
+      "consumeMult": "x1.05",
+      "effect": "消费分成+¥50/天且正向事件多",
+      "description": "学生自觉维护卫生与纪律，课间自发打扫，生源口碑开始扩散"
+    },
+    {
+      "id": "TIER5",
+      "name": "士气高涨",
+      "range": ">=85",
+      "academicsMult": 1.15,
+      "disciplineMult": 1.12,
+      "negEventWeight": 0.05,
+      "consumeMult": "x1.12",
+      "effect": "冲击星级评定与名校推荐",
+      "description": "学生自发组成志愿互助队，自习效率显著提高，评估组明察暗访加分"
+    }
+  ],
+  "hiddenNeeds": [
+    {
+      "id": "N01",
+      "name": "如厕急迫度",
+      "range": "0-100",
+      "baseline": "25/小时(无厕所)",
+      "extreme": "5.8分钟(安检堵门)",
+      "warnThreshold": ">=80开始憋尿焦躁",
+      "crisisThreshold": ">=95发生事故且纪律-8",
+      "uiVisibility": "底层暗条(界面归入健康/吐槽气泡)",
+      "description": "由坑位数、距离和厕所门口安检排队耗时共同驱动"
+    },
+    {
+      "id": "N02",
+      "name": "饥饿饱腹",
+      "range": "0-100",
+      "baseline": "100(满腹)",
+      "extreme": "-12/小时(无饭)",
+      "warnThreshold": "<=30肚子叫注意力x0.7",
+      "crisisThreshold": "<=10低血糖晕倒进医务室",
+      "uiVisibility": "底层暗条(界面显示饥饿图标)",
+      "description": "由作息吃饭格和食堂菜单饱腹值共同驱动"
+    },
+    {
+      "id": "N03",
+      "name": "营养均衡",
+      "range": "0-100",
+      "baseline": "60(正常)",
+      "extreme": "18(全馒头)/0(全冰块)",
+      "warnThreshold": "<=30口腔溃疡/体力下滑",
+      "crisisThreshold": "<=15体检红灯扣上级评价",
+      "uiVisibility": "底层暗条(长期值)",
+      "description": "全馒头虽饱腹但营养只有18;FD13无热菜/肉菜基底吸收打4折"
+    },
+    {
+      "id": "N04",
+      "name": "隐私尊严",
+      "range": "0-100",
+      "baseline": "70(标准)",
+      "extreme": "5(大通铺)/0(拆隔板)",
+      "warnThreshold": "<=20刺头逆反x2.0",
+      "crisisThreshold": "=0(厕所宿舍装声控大喇叭)踩红线",
+      "uiVisibility": "底层暗条(红线警报源)",
+      "description": "受隔板、共享厕、大通铺和声控监听广播大喇叭位置直接决定"
+    },
+    {
+      "id": "N05",
+      "name": "娱乐精神",
+      "range": "0-100",
+      "baseline": "60(正常)",
+      "extreme": "P0回满100/P4日跌-12",
+      "warnThreshold": "<=25滋生手机黑市",
+      "crisisThreshold": "<=10厌学翻墙比例翻倍",
+      "uiVisibility": "底层暗条(区分画像)",
+      "description": "受手机政策滑块、体育课比例与校园墙情绪驱动"
+    },
+    {
+      "id": "N06",
+      "name": "生物钟偏移",
+      "range": "0-12h",
+      "baseline": "0h(标准6:30起)",
+      "extreme": "9h(午夜0-6点上课)",
+      "warnThreshold": ">=4h前5天效率x0.55",
+      "crisisThreshold": ">=6h意外磕碰率x3.0",
+      "uiVisibility": "底层暗条(跨日作息核心)",
+      "description": "Shift_bio决定时差混乱期，适应后仍受自然光压制"
+    },
+    {
+      "id": "N07",
+      "name": "健康肠胃",
+      "range": "0-100",
+      "baseline": "80(健康)",
+      "extreme": "85刺激(全冰块)/x2.5传染(大通铺)",
+      "warnThreshold": "<=50请假率上升",
+      "crisisThreshold": "<=30牙酸停课退餐姜茶赔款",
+      "uiVisibility": "底层暗条(传染与食安)",
+      "description": "由厕所冲水洗手、宿舍拥挤度、食堂肠胃刺激共同算出(抗奇偶日AB闪烁)"
+    }
+  ],
+  "specialTraits": [
+    {
+      "id": "TR01",
+      "name": "夜猫子学霸",
+      "share": 0.05,
+      "midnightMult": "x1.25(午夜课)",
+      "detail": [
+        "Shift_bio>=6h反增效",
+        "不跟普通生一起困倒",
+        "解锁EV27午夜奥数黑马",
+        "隐藏特质(占比5%/全校约5人)"
+      ],
+      "description": "需午夜排数学>=4节且近7天>=3天(每学期限1次)"
+    }
+  ],
+  "examples": {
+    "F_EX_C": {
+      "name": "全午夜数学课(00-06点)",
+      "values": [
+        "9h(生物钟偏移)",
+        "0.55(普通生效率)",
+        "1.25(5%夜猫子)",
+        "+¥765/天(加班费+电费)",
+        "第2天EV26/第3天EV27或EV25",
+        "端到端算例C(见GDD 6.5)"
+      ],
+      "description": "单科连排第6节衰减至x0.05;EV27需午夜数学>=4节且每学期限1次"
+    },
+    "F_EX_D": {
+      "name": "全冰块食堂(常温vs酷暑)",
+      "values": [
+        "10(饱腹)",
+        "0(营养)",
+        "85(肠胃刺激)",
+        "¥50/天(账面极省)",
+        "-¥6000退餐姜茶/38°C赚¥2500",
+        "端到端算例D(见GDD 6.5)"
+      ],
+      "description": "常温约2天N07<30爆EV33牙酸停课;酷暑>=38°C触发EV34(15天冷却)"
+    },
+    "F_EX_E": {
+      "name": "旱厕+厕所门口安检门",
+      "values": [
+        "5.8分钟(排队耗时)",
+        "0(水箱已拆)",
+        "+¥1800(退残值)",
+        "急迫度98/恶臭65",
+        "第1天EV39/第2天EV21+EV40",
+        "端到端算例E(见GDD 6.5)"
+      ],
+      "description": "60人课间过1门(60/1*4s+10*18s=348s≈5.8min)，彻底堵爆下课5分钟"
+    },
+    "F_EX_F": {
+      "name": "视察皮面穿帮算例",
+      "values": [
+        "71.8%(高危)",
+        "13.0%(高口碑)",
+        "44(大通铺Δ_s)",
+        "20(校门Δ_s)",
+        "高危易爆EV48/高口碑易拿EV46",
+        "端到端算例F1/F2(见GDD 4.8.2)"
+      ],
+      "description": "F1:22+0.45*44+0.60*(65-35)+12=71.8%;F2:12+0.45*20+0+0-8=13.0%"
+    }
+  },
+  "fundingPlans": [
+    {
+      "key": "方案A_纯财政拨款",
+      "fixedIncome": "生均拨款¥12/人/天(半月结¥18000)",
+      "variableIncome": "月度考核奖(达标¥8000/优秀¥15000)+星级奖励",
+      "fixedExpense": "师资/教室/宿舍/厕所/作息日耗",
+      "variableExpense": "设施老化急修+突发安全卫生罚款",
+      "conflictPoint": "拨款慢导致账面反复见底，为抢考核奖被迫压榨作息与课表",
+      "playerFit": "稳健保守、喜欢跟公文指标死磕的规划型玩家",
+      "recommended": "否(单用缺日常现金流缓冲)",
+      "notes": "财政主导"
+    },
+    {
+      "key": "方案B_拨款加校内经营",
+      "fixedIncome": "财政生均拨款¥12/人/天(半月结)+学杂住宿分摊¥600/天",
+      "variableIncome": "食堂小卖部净分成¥400/天(标准餐¥600自负盈亏后分成;改配方结算¥600-配方价差额并挂钩食欲弃餐衰减);满意度>=70加成+¥50/天;温和提价+¥200/天(满-3)",
+      "fixedExpense": "五模块基础日耗+食堂自由配方差额",
+      "variableExpense": "价高引发退订或投诉罚款",
+      "conflictPoint": "涨价立即赚到现金但直接扣满意度，极易诱发校园墙土豆丝维权",
+      "playerFit": "喜欢精细调价、精打细算过日子的经营型玩家",
+      "recommended": "推荐核心(低风险日流+考核压舱)",
+      "notes": "拨款加日流"
+    },
+    {
+      "key": "方案C_拨款加校外赞助",
+      "fixedIncome": "财政生均拨款(半月结)",
+      "variableIncome": "企业冠名实验室¥15000-30000+校友捐赠¥8000-20000+地产赞助换宣传",
+      "fixedExpense": "基础日耗+赞助履约(同时限签1份/15天履约期/日满-4且占操场2节/天)",
+      "variableExpense": "舆情公关费+违约全额退款加20%违约金",
+      "conflictPoint": "钱来得猛但附带硬条件(挂广告/占操场体育减半)，触发刺头与家长吐槽",
+      "playerFit": "爱赌高收益高风险、擅长公关救火的激进型玩家",
+      "recommended": "2星或第2月后解锁作冲刺/救急",
+      "notes": "后期救急"
+    },
+    {
+      "key": "推荐混合主线_A加B打底C后期解锁",
+      "fixedIncome": "财政拨款¥18000/15天+学杂住宿¥600/天+食堂小卖部净分成¥400/天(标准餐¥600自负盈亏口径)",
+      "variableIncome": "月考达标奖¥8000(优秀¥15000)+高满意度消费+¥50/天+可选温和增收¥200/天;2星开放赞助C",
+      "fixedExpense": "开局¥1800/天(随升级升至¥2250/天;扩招按人数÷100放大)",
+      "variableExpense": "设施急修(如Day5跳闸-¥3000)+负面事件罚款",
+      "conflictPoint": "既要盯半月拨款节点又要守住满意度底线不激怒学生，节奏紧但不至于开局暴毙",
+      "playerFit": "全部玩家通用(前30天张力明确且可验算)",
+      "recommended": "是(首发主线)",
+      "notes": "推荐主线"
+    }
+  ],
+  "month1Summary": {
+    "startBalance": 50000,
+    "schoolIncome": 31750,
+    "grantIncome": 36000,
+    "bonusIncome": 8000,
+    "dailyExpense": 63300,
+    "capex": 34000,
+    "eventExpense": 3000,
+    "net": -24550,
+    "endBalance": 25450,
+    "note": "校验:初始50000+总入75750-总出100300=25450"
+  },
+  "month1Cashflow": [
+    {
+      "day": 1,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 1800,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -800,
+      "endBalance": 49200,
+      "note": "开局全L1/标准档;初始资金¥50000"
+    },
+    {
+      "day": 2,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 1800,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -800,
+      "endBalance": 48400,
+      "note": "日常损耗持续，厕所短板扣分显现"
+    },
+    {
+      "day": 3,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 1950,
+      "capex": 10000,
+      "eventExpense": 0,
+      "net": -10950,
+      "endBalance": 37450,
+      "note": "玩家升级厕所L1->L2(一次性-10000，日耗+150)"
+    },
+    {
+      "day": 4,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 1950,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -950,
+      "endBalance": 36500,
+      "note": "厕所短板惩罚清零，排队迟到明显减少"
+    },
+    {
+      "day": 5,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 1950,
+      "capex": 0,
+      "eventExpense": 3000,
+      "net": -3950,
+      "endBalance": 32550,
+      "note": "突发事件EV05老宿舍晚高峰跳闸急修(-3000)"
+    },
+    {
+      "day": 6,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 1950,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -950,
+      "endBalance": 31600,
+      "note": "首个周末(双休不补课)"
+    },
+    {
+      "day": 7,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 1950,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -950,
+      "endBalance": 30650,
+      "note": "首周周结无中断弹窗"
+    },
+    {
+      "day": 8,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 14000,
+      "eventExpense": 0,
+      "net": -15100,
+      "endBalance": 15550,
+      "note": "玩家升级宿舍L1->L2(一次性-14000，日耗+150)"
+    },
+    {
+      "day": 9,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 14450,
+      "note": "全天热水上线，宿舍区好评刷屏"
+    },
+    {
+      "day": 10,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 13350,
+      "note": "常规运营，现金逼近预警线"
+    },
+    {
+      "day": 11,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 12250,
+      "note": "常规运营"
+    },
+    {
+      "day": 12,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 11150,
+      "note": "财务科提示关注半月拨款倒计时"
+    },
+    {
+      "day": 13,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 10050,
+      "note": "第2个周末，现金贴近¥10000红线"
+    },
+    {
+      "day": 14,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 8950,
+      "note": "首次跌破¥10000预算预警线"
+    },
+    {
+      "day": 15,
+      "schoolIncome": 1000,
+      "grantIncome": 18000,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": 16900,
+      "endBalance": 25850,
+      "note": "首笔财政生均拨款到账(+18000)"
+    },
+    {
+      "day": 16,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 24750,
+      "note": "账面缓口气"
+    },
+    {
+      "day": 17,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 23650,
+      "note": "常规运营"
+    },
+    {
+      "day": 18,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 22550,
+      "note": "常规运营"
+    },
+    {
+      "day": 19,
+      "schoolIncome": 1000,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2100,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1100,
+      "endBalance": 21450,
+      "note": "准备改善教室硬件冲期中统考"
+    },
+    {
+      "day": 20,
+      "schoolIncome": 1050,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 10000,
+      "eventExpense": 0,
+      "net": -11200,
+      "endBalance": 10250,
+      "note": "升级教室L1->L2(-10000，日耗+150);满意度>=70触发消费加成(+50/天)"
+    },
+    {
+      "day": 21,
+      "schoolIncome": 1050,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1200,
+      "endBalance": 9050,
+      "note": "第3个周末，再次跌破¥10000预警线"
+    },
+    {
+      "day": 22,
+      "schoolIncome": 1050,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1200,
+      "endBalance": 7850,
+      "note": "常规运营"
+    },
+    {
+      "day": 23,
+      "schoolIncome": 1050,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1200,
+      "endBalance": 6650,
+      "note": "资金趋紧"
+    },
+    {
+      "day": 24,
+      "schoolIncome": 1050,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1200,
+      "endBalance": 5450,
+      "note": "第二次现金流高压警报"
+    },
+    {
+      "day": 25,
+      "schoolIncome": 1250,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1000,
+      "endBalance": 4450,
+      "note": "开启温和校内增收(小卖部/住宿小幅提档+200/天，满意度-3)"
+    },
+    {
+      "day": 26,
+      "schoolIncome": 1250,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1000,
+      "endBalance": 3450,
+      "note": "压住开支等月末拨款与考核"
+    },
+    {
+      "day": 27,
+      "schoolIncome": 1250,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1000,
+      "endBalance": 2450,
+      "note": "第4个周末"
+    },
+    {
+      "day": 28,
+      "schoolIncome": 1250,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1000,
+      "endBalance": 1450,
+      "note": "备战期中统考"
+    },
+    {
+      "day": 29,
+      "schoolIncome": 1250,
+      "grantIncome": 0,
+      "bonusIncome": 0,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": -1000,
+      "endBalance": 450,
+      "note": "贴地保底不破产(距离¥0仅余¥450)"
+    },
+    {
+      "day": 30,
+      "schoolIncome": 1250,
+      "grantIncome": 18000,
+      "bonusIncome": 8000,
+      "dailyExpense": 2250,
+      "capex": 0,
+      "eventExpense": 0,
+      "net": 25000,
+      "endBalance": 25450,
+      "note": "第二笔拨款(+18000)+月末达标奖(+8000)到账"
+    }
+  ],
+  "sandboxFinance": [
+    {
+      "key": "SB01_拆件残值与补建账",
+      "columns": [
+        "拆空W1(6水箱1800+6老旧矮隔板600+1旧洗手池400=¥2800)+宿舍隔墙10面(¥3000)",
+        "一次性退残值共+¥5800(含1天施工粉尘)",
+        "厕所日耗降-¥140;宿舍日耗降-¥230",
+        "重建/升预设按缺失基础部件100%原价补建(总计¥12800)",
+        "第2天起恶臭与大通铺传染同步爆发",
+        "短期回血爽但拆完升预设倒亏且无法套现"
+      ],
+      "notes": "自由拆建账"
+    },
+    {
+      "key": "SB02_食堂差额与弃餐账",
+      "columns": [
+        "标准餐¥600/天自负盈亏后净分成¥400/天;自由配方仅结算(600-配方价)差额",
+        "全馒头+维C(¥350)差额+¥250/天;全冰块(¥50)差额+¥550/天",
+        "食欲<0时分成=400×Clamp[0.2,1.0](1+食欲/40);连3天无热菜再-4/天",
+        "馒头+维C第1天分成跌至¥230(-170)，第7天触底¥80(-320)倒亏-¥70/天;维C无热菜吸收4折",
+        "全冰块约2天爆EV33牙酸停课退餐姜茶赔-¥6000",
+        "彻底堵死无敌省钱流，省小钱亏大钱"
+      ],
+      "notes": "伙食反噬账"
+    },
+    {
+      "key": "SB03_午夜排课加班账",
+      "columns": [
+        "T1普通教师从白班850切午夜00:00-06:00",
+        "教师夜班倍率x1.8(日耗涨至¥1530即+¥680)",
+        "教学楼通宵照明电费+¥85/天",
+        "合计日增支出+¥765/天",
+        "单科老师近7天累计超负荷3天触发EV25嗓子冒烟再赔¥1200",
+        "午夜作息既虐学生也烧预算"
+      ],
+      "notes": "夜班加班账"
+    },
+    {
+      "key": "SB04_安检与喇叭铺设账",
+      "columns": [
+        "教室/宿舍/厕所/食堂四门全装安检门(4台)",
+        "一次性-¥10000(手持棒另¥300/把)",
+        "日耗电与专人值守+¥240/天",
+        "厕所隔间装声控监听广播大喇叭单台-¥800且踩EV41罚-¥8000",
+        "安检只降违禁不涨成绩，极易把预算和口碑双双打穿",
+        "重管控路线是吞金兽"
+      ],
+      "notes": "安检成本账"
+    },
+    {
+      "key": "SB05_极限省钱5至8天反噬",
+      "columns": [
+        "同时拆水箱(1800)+大通铺墙(3000)共退残值+¥4800+全冰块",
+        "账面Day1-Day2日省¥890",
+        "Day3起EV33退餐姜茶赔款-¥6000+EV30传染板蓝根停课损失-¥3500+家长群整改罚-¥1500",
+        "净亏-¥11000且上级评价跌破危线",
+        "说明自由沙盒里算账不能只看当天现金流出",
+        "省下来的每一块都在后面连本带利还"
+      ],
+      "notes": "反噬总账"
+    },
+    {
+      "key": "SB06_红头救火公文账",
+      "columns": [
+        "RES01县统筹周转垫款函(借¥12000还¥15000);RES02家长听证会(花¥2500)",
+        "RES01净亏利息-¥3000;RES02直接支出-¥2500",
+        "RES01上级-8且还款期锁>¥5000升级;RES02锁5天双休禁午夜课",
+        "RES02额外令本学期下次月考达标奖减半(¥8000->¥4000)",
+        "两套公文每局限签1次，纯割肉止损绝无套利空间",
+        "无一键重置下给玩家咬牙抢救的机会"
+      ],
+      "notes": "救火公文账"
+    },
+    {
+      "key": "SB07_扩招人头联动账",
+      "columns": [
+        "150人(2星)/200人(3星)/240人(4星)规模扩招",
+        "生均拨款按人头同步涨至¥1950/¥2800/¥3600(4星无尽)",
+        "四模块(师资/教室/宿舍/厕所)日耗同步乘人数÷100(1.5×/2.0×/2.4×)",
+        "允许强行超员不扩容(零拦截)，但触发走廊加座/挤床/排队耗时x1.5",
+        "杜绝扩招只涨收入不涨成本的后期数值通胀",
+        "扩招越猛管理与空间扩容压力越大"
+      ],
+      "notes": "扩招联动账"
+    },
+    {
+      "key": "SB08_视察迎检与穿帮账",
+      "columns": [
+        "主动评优申请INS_APP(-¥1500)/皮面道具INS01-05(-¥0至-¥800)",
+        "优秀奖+¥5500(第2次减半)/被动突击优秀+¥3500/EV46+¥4500(每学期限1次)",
+        "穿帮罚EV43-45/47-48(-¥2000至-¥3500);限期整改保证金-¥1500(7天达标退¥1000)",
+        "逾期未改再罚-¥3000且上级-10;INS01忘拆续租¥120/天;RES01锁定期禁主动申评优",
+        "视察奖惩属浮动事件不改首月¥25450基准;低口碑做皮面工程预期大幅亏损",
+        "真整改稳赚长期口碑，皮面工程专供高口碑赌一把"
+      ],
+      "notes": "视察迎检账"
+    }
+  ]
+}

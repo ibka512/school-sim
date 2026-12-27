@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>校领导模拟器 · 县第二中学</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23FAF7F0' stroke='%23B8332A' stroke-width='3'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-weight='700' fill='%23B8332A' font-family='serif'%3E%E6%A0%A1%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/ui/layout.css" />
+  </head>
+  <body>
+    <main class="app-viewport">
+      <div class="phone-shell" id="app-shell">
+        <header class="topbar" id="topbar"></header>
+
+        <section class="campus-stage" aria-label="俯视像素校园地图">
+          <canvas id="campus-canvas"></canvas>
+          <div class="campus-hint">点击建筑切换对应规划面板</div>
+        </section>
+
+        <section id="danmaku" aria-label="校园墙弹幕"></section>
+
+        <section class="planner-dock" aria-label="底部规划台">
+          <div class="panel-scroll" id="panel-content"></div>
+          <nav class="tab-bar" id="tab-bar" role="tablist" aria-label="功能分区">
+            <button type="button" role="tab" class="tab-btn is-active" data-tab="timetable" aria-selected="true">
+              <span>课表</span><span>作息</span>
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="facilities" aria-selected="false">
+              <span>厕所</span><span>宿舍</span>
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="canteen" aria-selected="false">
+              <span>食堂</span><span>菜单</span>
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="security" aria-selected="false">
+              <span>手机</span><span>安检</span>
+            </button>
+            <button type="button" role="tab" class="tab-btn" data-tab="docs" aria-selected="false">
+              <span>公文</span><span>记录</span>
+            </button>
+          </nav>
+        </section>
+
+        <div id="modal-root"></div>
+      </div>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

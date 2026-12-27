@@ -1,0 +1,1496 @@
+{
+  "schemaVersion": "1.3-draft",
+  "source": "out/tables/facilities-and-policies.csv",
+  "totalCount": 73,
+  "mvpSummary": {
+    "ingredients": [
+      "FD01",
+      "FD02",
+      "FD04",
+      "FD05",
+      "FD07",
+      "FD08",
+      "FD12",
+      "FD13"
+    ],
+    "phoneTiers": [
+      "P0",
+      "P2",
+      "P4"
+    ],
+    "securityItems": [
+      "SEC1"
+    ],
+    "inspectionItems": [
+      "INS01",
+      "INS02",
+      "INS_PASS"
+    ]
+  },
+  "modules": {
+    "班级课表与师资": [
+      {
+        "module": "班级课表与师资",
+        "subItem": "师资配置(基准)",
+        "id": "T1",
+        "name": "普通编内教师",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 850,
+        "moduleScore": 55,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "x1.00",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "照本宣科偶有拖堂，学生评价普通（扩招按人数÷100缩放日耗）",
+        "mvp": true
+      },
+      {
+        "module": "班级课表与师资",
+        "subItem": "师资配置(基准)",
+        "id": "T2",
+        "name": "骨干名师团队",
+        "upgradeCostCny": 18000,
+        "dailyCostCny": 1350,
+        "moduleScore": 78,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "x1.22",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 4
+        },
+        "summary": "讲题直击考点，学霸主动追着问问题",
+        "mvp": true
+      },
+      {
+        "module": "班级课表与师资",
+        "subItem": "师资配置(基准)",
+        "id": "T3",
+        "name": "特级教研组",
+        "upgradeCostCny": 42000,
+        "dailyCostCny": 2100,
+        "moduleScore": 92,
+        "effects": {
+          "stressDeltaDay": -2,
+          "academicsMultOrDelta": "x1.45",
+          "disciplineDeltaDay": 2,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 8
+        },
+        "summary": "公开课场场爆满，家长群口耳相传",
+        "mvp": true
+      },
+      {
+        "module": "班级课表与师资",
+        "subItem": "科目组合(政策)",
+        "id": "SUB1",
+        "name": "主科偏重(语数英80%)",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": -8,
+        "effects": {
+          "stressDeltaDay": 4,
+          "academicsMultOrDelta": "+0.35/天",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": -1,
+          "satisfactionDirect": -5
+        },
+        "summary": "体育课天天\"老师生病\"，操场空荡荡",
+        "mvp": true
+      },
+      {
+        "module": "班级课表与师资",
+        "subItem": "科目组合(政策)",
+        "id": "SUB2",
+        "name": "均衡标准(主60%/副25%/自习15%)",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "劳逸勉强平衡，课间还有力气打球",
+        "mvp": true
+      },
+      {
+        "module": "班级课表与师资",
+        "subItem": "科目组合(政策)",
+        "id": "SUB3",
+        "name": "素质宽松(副科与社团35%)",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 8,
+        "effects": {
+          "stressDeltaDay": -3,
+          "academicsMultOrDelta": "-0.25/天",
+          "disciplineDeltaDay": -1,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 6
+        },
+        "summary": "社团热闹起来，但学霸担心月考掉队",
+        "mvp": true
+      },
+      {
+        "module": "班级课表与师资",
+        "subItem": "排课密度(政策)",
+        "id": "DEN1",
+        "name": "宽松6节/天",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 8,
+        "effects": {
+          "stressDeltaDay": -4,
+          "academicsMultOrDelta": "x0.86",
+          "disciplineDeltaDay": -1,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 5
+        },
+        "summary": "放学还能逛小卖部，精神状态明显回血",
+        "mvp": true
+      },
+      {
+        "module": "班级课表与师资",
+        "subItem": "排课密度(政策)",
+        "id": "DEN2",
+        "name": "标准8节/天",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "x1.00",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "中规中矩，最后一节开始频频看表",
+        "mvp": true
+      },
+      {
+        "module": "班级课表与师资",
+        "subItem": "排课密度(政策)",
+        "id": "DEN3",
+        "name": "魔鬼10节/天",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 120,
+        "moduleScore": -12,
+        "effects": {
+          "stressDeltaDay": 6,
+          "academicsMultOrDelta": "x1.18(疲劳>75倒扣至x0.75)",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": -3,
+          "satisfactionDirect": -8
+        },
+        "summary": "晚课前全班趴桌补觉，讲台粉笔头满天飞",
+        "mvp": true
+      }
+    ],
+    "教室条件": [
+      {
+        "module": "教室条件",
+        "subItem": "硬件档位(基准)",
+        "id": "C1",
+        "name": "50人大班+旧桌椅+吊扇",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 300,
+        "moduleScore": 42,
+        "effects": {
+          "stressDeltaDay": 2,
+          "academicsMultOrDelta": "x0.92",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": -1,
+          "satisfactionDirect": 0
+        },
+        "summary": "夏日闷汗摇晃桌腿，后排基本靠听",
+        "mvp": true
+      },
+      {
+        "module": "教室条件",
+        "subItem": "硬件档位(基准)",
+        "id": "C2",
+        "name": "40人班+空调+多媒体投影",
+        "upgradeCostCny": 10000,
+        "dailyCostCny": 450,
+        "moduleScore": 72,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "x1.08",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 5
+        },
+        "summary": "冷气救命，课件看得清，前排不再抢座",
+        "mvp": true
+      },
+      {
+        "module": "教室条件",
+        "subItem": "硬件档位(基准)",
+        "id": "C3",
+        "name": "30人小班+护眼灯新风+人体工学桌椅",
+        "upgradeCostCny": 28000,
+        "dailyCostCny": 750,
+        "moduleScore": 92,
+        "effects": {
+          "stressDeltaDay": -3,
+          "academicsMultOrDelta": "x1.22",
+          "disciplineDeltaDay": 2,
+          "healthDeltaDay": 3,
+          "satisfactionDirect": 9
+        },
+        "summary": "光线柔和坐姿舒服，犯困率明显下降",
+        "mvp": true
+      }
+    ],
+    "宿舍条件": [
+      {
+        "module": "宿舍条件",
+        "subItem": "硬件档位(基准)",
+        "id": "D1",
+        "name": "八至十人间吊扇+限时热水+隔音差",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 350,
+        "moduleScore": 38,
+        "effects": {
+          "stressDeltaDay": 3,
+          "academicsMultOrDelta": "x0.95",
+          "disciplineDeltaDay": -1,
+          "healthDeltaDay": -2,
+          "satisfactionDirect": 0
+        },
+        "summary": "半夜走廊回音像菜市场，洗个澡得抢水龙头",
+        "mvp": true
+      },
+      {
+        "module": "宿舍条件",
+        "subItem": "硬件档位(基准)",
+        "id": "D2",
+        "name": "六人间风扇+全天热水+基础隔音",
+        "upgradeCostCny": 14000,
+        "dailyCostCny": 500,
+        "moduleScore": 68,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "x1.03",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 5
+        },
+        "summary": "随时有热水冲澡，夜聊分贝压下去一半",
+        "mvp": true
+      },
+      {
+        "module": "宿舍条件",
+        "subItem": "硬件档位(基准)",
+        "id": "D3",
+        "name": "四人间空调+独立卫浴+静音门窗",
+        "upgradeCostCny": 36000,
+        "dailyCostCny": 850,
+        "moduleScore": 90,
+        "effects": {
+          "stressDeltaDay": -3,
+          "academicsMultOrDelta": "x1.10",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 3,
+          "satisfactionDirect": 10
+        },
+        "summary": "睡醒满血进教室，宿管查寝阻力大幅下降",
+        "mvp": true
+      },
+      {
+        "module": "宿舍条件",
+        "subItem": "查寝严格度(政策)",
+        "id": "CHK1",
+        "name": "松散不管",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 6,
+        "effects": {
+          "stressDeltaDay": -2,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": -2,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 6
+        },
+        "summary": "夜里打牌啃鸡爪，早上起不来成片迟到",
+        "mvp": true
+      },
+      {
+        "module": "宿舍条件",
+        "subItem": "查寝严格度(政策)",
+        "id": "CHK2",
+        "name": "常规晚查",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "准点点名交手机，少数人被窝偷偷看小说",
+        "mvp": true
+      },
+      {
+        "module": "宿舍条件",
+        "subItem": "查寝严格度(政策)",
+        "id": "CHK3",
+        "name": "军训突击查寝",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 50,
+        "moduleScore": -10,
+        "effects": {
+          "stressDeltaDay": 5,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 4,
+          "healthDeltaDay": -1,
+          "satisfactionDirect": -10
+        },
+        "summary": "手电筒扫脸查违禁，刺头逆反直接翻倍",
+        "mvp": true
+      }
+    ],
+    "学校厕所条件": [
+      {
+        "module": "学校厕所条件",
+        "subItem": "硬件档位(基准)",
+        "id": "W1",
+        "name": "6坑老旧水冲+矮隔板+远距离",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 150,
+        "moduleScore": 25,
+        "effects": {
+          "stressDeltaDay": 4,
+          "academicsMultOrDelta": "x0.93",
+          "disciplineDeltaDay": -2,
+          "healthDeltaDay": -3,
+          "satisfactionDirect": 0
+        },
+        "summary": "课间排队百米冲刺，矮隔板社死且回班必迟到(触发短板惩罚)",
+        "mvp": true
+      },
+      {
+        "module": "学校厕所条件",
+        "subItem": "硬件档位(基准)",
+        "id": "W2",
+        "name": "12坑冲水+隐私高隔板+教学楼近距",
+        "upgradeCostCny": 10000,
+        "dailyCostCny": 300,
+        "moduleScore": 70,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "x1.02",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 6
+        },
+        "summary": "下课不用憋尿狂奔，迟到率与校园墙骂贴骤降(升预设须补缺失基础件100%原价)",
+        "mvp": true
+      },
+      {
+        "module": "学校厕所条件",
+        "subItem": "硬件档位(基准)",
+        "id": "W3",
+        "name": "20坑感应冲水+新风除臭+每层配备",
+        "upgradeCostCny": 24000,
+        "dailyCostCny": 520,
+        "moduleScore": 95,
+        "effects": {
+          "stressDeltaDay": -2,
+          "academicsMultOrDelta": "x1.06",
+          "disciplineDeltaDay": 2,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 10
+        },
+        "summary": "校园口碑反向出圈，新生参观家长直夸用心(升预设须补缺失基础件100%原价)",
+        "mvp": true
+      },
+      {
+        "module": "学校厕所条件",
+        "subItem": "清洁与耗材(政策)",
+        "id": "CLN1",
+        "name": "每日1扫+无纸无洗手液",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": -1,
+          "healthDeltaDay": -1,
+          "satisfactionDirect": 0
+        },
+        "summary": "中午味道劝退半栋楼，学生自带纸巾成硬通货",
+        "mvp": true
+      },
+      {
+        "module": "学校厕所条件",
+        "subItem": "清洁与耗材(政策)",
+        "id": "CLN2",
+        "name": "每日3扫+配洗手液",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 80,
+        "moduleScore": 10,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 3
+        },
+        "summary": "空气不再刺鼻，肠胃不适请假人数减少",
+        "mvp": true
+      },
+      {
+        "module": "学校厕所条件",
+        "subItem": "清洁与耗材(政策)",
+        "id": "CLN3",
+        "name": "每课间巡扫+厕纸洗手液全配",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 160,
+        "moduleScore": 18,
+        "effects": {
+          "stressDeltaDay": -2,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 6
+        },
+        "summary": "学生发帖晒卷纸盒，解锁正向卫生口碑事件",
+        "mvp": true
+      }
+    ],
+    "学生作息时间": [
+      {
+        "module": "学生作息时间",
+        "subItem": "作息档位(基准)",
+        "id": "S1",
+        "name": "素质作息(7:00起/午休90m/20:30放/22:00熄/双休)",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 100,
+        "moduleScore": 88,
+        "effects": {
+          "stressDeltaDay": -6,
+          "academicsMultOrDelta": "x0.85",
+          "disciplineDeltaDay": -1,
+          "healthDeltaDay": 3,
+          "satisfactionDirect": 7
+        },
+        "summary": "睡到自然醒，社团和操场天天爆满，家长偶嫌抓得松",
+        "mvp": true
+      },
+      {
+        "module": "学生作息时间",
+        "subItem": "作息档位(基准)",
+        "id": "S2",
+        "name": "标准寄宿(6:30起/午休60m/21:30放/22:30熄/双休)",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 150,
+        "moduleScore": 60,
+        "effects": {
+          "stressDeltaDay": 2,
+          "academicsMultOrDelta": "x1.00",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "多数人能扛住，早读偶尔打哈欠但整体稳得住",
+        "mvp": true
+      },
+      {
+        "module": "学生作息时间",
+        "subItem": "作息档位(基准)",
+        "id": "S3",
+        "name": "冲刺压榨(5:50起/午休35m/22:30放/23:00熄/单休)",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 260,
+        "moduleScore": 34,
+        "effects": {
+          "stressDeltaDay": 7,
+          "academicsMultOrDelta": "x1.22",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": -2,
+          "satisfactionDirect": -6
+        },
+        "summary": "早读站成一片瞌睡虫，小卖部速溶咖啡销量飙升",
+        "mvp": true
+      },
+      {
+        "module": "学生作息时间",
+        "subItem": "作息档位(基准)",
+        "id": "S4",
+        "name": "极限透支(5:30起/午休20m/23:00放/23:20熄/无休)",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 380,
+        "moduleScore": 15,
+        "effects": {
+          "stressDeltaDay": 13,
+          "academicsMultOrDelta": "x1.35(疲劳>75倒扣至x0.75)",
+          "disciplineDeltaDay": -2,
+          "healthDeltaDay": -5,
+          "satisfactionDirect": -14
+        },
+        "summary": "灵魂出窍机械抄题，校园墙怨气爆炸随时上热搜",
+        "mvp": true
+      },
+      {
+        "module": "学生作息时间",
+        "subItem": "周末补课(政策)",
+        "id": "WK1",
+        "name": "双休不补课",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": -3,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 2
+        },
+        "summary": "周日返校自带笑容，周一课堂注意力在线",
+        "mvp": true
+      },
+      {
+        "module": "学生作息时间",
+        "subItem": "周末补课(政策)",
+        "id": "WK2",
+        "name": "周六半天补课",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 250,
+        "moduleScore": -5,
+        "effects": {
+          "stressDeltaDay": 3,
+          "academicsMultOrDelta": "+1.5/周(周末计入)",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": -1,
+          "satisfactionDirect": -5
+        },
+        "summary": "学生抱怨少睡一觉，家长群里一半叫好一半心疼",
+        "mvp": true
+      },
+      {
+        "module": "学生作息时间",
+        "subItem": "周末补课(政策)",
+        "id": "WK3",
+        "name": "周末全天补课",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 550,
+        "moduleScore": -12,
+        "effects": {
+          "stressDeltaDay": 7,
+          "academicsMultOrDelta": "+3.5/周(周末计入)",
+          "disciplineDeltaDay": -1,
+          "healthDeltaDay": -3,
+          "satisfactionDirect": -12
+        },
+        "summary": "书包沉到压弯腰，极易被发短视频出圈引爆投诉",
+        "mvp": true
+      }
+    ],
+    "厕所自由拆建": [
+      {
+        "module": "厕所自由拆建",
+        "subItem": "独立部件(可买/拆/卖)",
+        "id": "WP1",
+        "name": "冲水箱(单坑/拆退¥300)",
+        "upgradeCostCny": 600,
+        "dailyCostCny": 15,
+        "moduleScore": 8,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 2
+        },
+        "summary": "拆掉变旱厕日省¥15/坑并触发1天施工粉尘(卫生-15/听课-3)，恶臭+65传染x1.8",
+        "mvp": true
+      },
+      {
+        "module": "厕所自由拆建",
+        "subItem": "独立部件(可买/拆/卖)",
+        "id": "WP2",
+        "name": "隐私隔板(新购¥400拆退¥200;W1老旧矮隔板拆退¥100)",
+        "upgradeCostCny": 400,
+        "dailyCostCny": 5,
+        "moduleScore": 10,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 3
+        },
+        "summary": "拆件触发1天施工粉尘(卫生-15/听课-3)，升预设需按100%原价补建缺失基础件",
+        "mvp": true
+      },
+      {
+        "module": "厕所自由拆建",
+        "subItem": "独立部件(可买/拆/卖)",
+        "id": "WP3",
+        "name": "洗手池(单座/拆退¥400)",
+        "upgradeCostCny": 800,
+        "dailyCostCny": 20,
+        "moduleScore": 8,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 3,
+          "satisfactionDirect": 2
+        },
+        "summary": "拆掉后手部卫生归零且触发1天施工粉尘，肠胃传染倍率x2.0",
+        "mvp": true
+      },
+      {
+        "module": "厕所自由拆建",
+        "subItem": "独立部件(可买/拆/卖)",
+        "id": "WP4",
+        "name": "卷纸架与洗手液盒(拆退¥100)",
+        "upgradeCostCny": 200,
+        "dailyCostCny": 20,
+        "moduleScore": 6,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 2
+        },
+        "summary": "停供后自带纸巾成硬通货，易叠加EV02",
+        "mvp": false
+      },
+      {
+        "module": "厕所自由拆建",
+        "subItem": "独立部件(可买/拆/卖)",
+        "id": "WP5",
+        "name": "除臭排风扇(单台/拆退¥350)",
+        "upgradeCostCny": 700,
+        "dailyCostCny": 25,
+        "moduleScore": 9,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 2
+        },
+        "summary": "可抵消约30点恶臭，旱厕环境下只能勉强遮味",
+        "mvp": false
+      }
+    ],
+    "宿舍空间自由拆建": [
+      {
+        "module": "宿舍空间自由拆建",
+        "subItem": "独立部件(可买/拆/卖)",
+        "id": "DP1",
+        "name": "房间隔墙(单面/拆退¥300)",
+        "upgradeCostCny": 600,
+        "dailyCostCny": 0,
+        "moduleScore": 8,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 2
+        },
+        "summary": "拆光改100人大通铺退¥3000且省日耗(含1天施工粉尘)，睡眠打6折，升预设须补原价",
+        "mvp": true
+      },
+      {
+        "module": "宿舍空间自由拆建",
+        "subItem": "独立部件(可买/拆/卖)",
+        "id": "DP2",
+        "name": "豪华单间隔断(每间¥800)",
+        "upgradeCostCny": 800,
+        "dailyCostCny": 8,
+        "moduleScore": 15,
+        "effects": {
+          "stressDeltaDay": -3,
+          "academicsMultOrDelta": "x1.05",
+          "disciplineDeltaDay": 1,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 4
+        },
+        "summary": "隐私尊严升至95，但全校100间造价高达¥80000",
+        "mvp": false
+      },
+      {
+        "module": "宿舍空间自由拆建",
+        "subItem": "独立开关(水电)",
+        "id": "DP3",
+        "name": "水电总闸拉闸断电",
+        "upgradeCostCny": 0,
+        "dailyCostCny": -80,
+        "moduleScore": -12,
+        "effects": {
+          "stressDeltaDay": 4,
+          "academicsMultOrDelta": "x0.90",
+          "disciplineDeltaDay": -2,
+          "healthDeltaDay": -2,
+          "satisfactionDirect": -8
+        },
+        "summary": "日省水电¥80，风扇空调停转且夜间摸黑摔伤x3.0",
+        "mvp": false
+      }
+    ],
+    "食堂原料配方池": [
+      {
+        "module": "食堂原料配方池",
+        "subItem": "主食原料(单人日价)",
+        "id": "FD01",
+        "name": "大白馒头",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 200,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": -2
+        },
+        "summary": "¥2/人/天;饱腹85/营养18/刺激10/食欲-15;配食欲弃餐衰减，近7天>=4天无热菜/肉菜触发EV32",
+        "mvp": true,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 2.0,
+          "satiety": 85,
+          "nutrition": 18,
+          "irritation": 10,
+          "appetite": -15,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "主食原料(单人日价)",
+        "id": "FD02",
+        "name": "白米饭",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 300,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 1
+        },
+        "summary": "¥3/人/天;饱腹90/营养28/刺激5/食欲0",
+        "mvp": true,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 3.0,
+          "satiety": 90,
+          "nutrition": 28,
+          "irritation": 5,
+          "appetite": 0,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "主食原料(单人日价)",
+        "id": "FD03",
+        "name": "白粥",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 150,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": -1
+        },
+        "summary": "¥1.5/人/天;饱腹45/营养12/刺激0/食欲-5",
+        "mvp": false,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 1.5,
+          "satiety": 45,
+          "nutrition": 12,
+          "irritation": 0,
+          "appetite": -5,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "配菜原料(单人日价)",
+        "id": "FD04",
+        "name": "咸菜",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 100,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": -1,
+          "satisfactionDirect": -1
+        },
+        "summary": "¥1/人/天;饱腹10/营养5/刺激30/食欲+5(易口渴)",
+        "mvp": true,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 1.0,
+          "satiety": 10,
+          "nutrition": 5,
+          "irritation": 30,
+          "appetite": 5,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "配菜原料(单人日价)",
+        "id": "FD05",
+        "name": "大锅素菜",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 250,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 0
+        },
+        "summary": "¥2.5/人/天;饱腹35/营养40/刺激10/食欲0(热菜基底)",
+        "mvp": true,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 2.5,
+          "satiety": 35,
+          "nutrition": 40,
+          "irritation": 10,
+          "appetite": 0,
+          "isHotOrMeatBase": true,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "荤菜原料(单人日价)",
+        "id": "FD06",
+        "name": "红烧肉",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 700,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 5
+        },
+        "summary": "¥7/人/天;饱腹55/营养55/刺激25/食欲+18(热菜肉菜基底)",
+        "mvp": false,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 7.0,
+          "satiety": 55,
+          "nutrition": 55,
+          "irritation": 25,
+          "appetite": 18,
+          "isHotOrMeatBase": true,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "荤菜原料(单人日价)",
+        "id": "FD07",
+        "name": "炸鸡腿",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 600,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": 6
+        },
+        "summary": "¥6/人/天;饱腹48/营养42/刺激30/食欲+20(配合体育冲体校/热菜肉菜基底)",
+        "mvp": true,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 6.0,
+          "satiety": 48,
+          "nutrition": 42,
+          "irritation": 30,
+          "appetite": 20,
+          "isHotOrMeatBase": true,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "冷饮冰品(单人日价)",
+        "id": "FD08",
+        "name": "纯冰块",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 50,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 3,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": -8,
+          "satisfactionDirect": -8
+        },
+        "summary": "¥0.5/人/天;饱腹10/营养0/刺激85/食欲-20(酷暑>=38°C反转为+15)",
+        "mvp": true,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 0.5,
+          "satiety": 10,
+          "nutrition": 0,
+          "irritation": 85,
+          "appetite": -20,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "冷饮冰品(单人日价)",
+        "id": "FD09",
+        "name": "冰水",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 80,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": -3,
+          "satisfactionDirect": 1
+        },
+        "summary": "¥0.8/人/天;饱腹15/营养0/刺激45/食欲+5(夏天解暑奇效)",
+        "mvp": false,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 0.8,
+          "satiety": 15,
+          "nutrition": 0,
+          "irritation": 45,
+          "appetite": 5,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "零食重口(单人日价)",
+        "id": "FD10",
+        "name": "泡面",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 350,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": -2,
+          "satisfactionDirect": 4
+        },
+        "summary": "¥3.5/人/天;饱腹70/营养12/刺激50/食欲+14",
+        "mvp": false,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 3.5,
+          "satiety": 70,
+          "nutrition": 12,
+          "irritation": 50,
+          "appetite": 14,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "零食重口(单人日价)",
+        "id": "FD11",
+        "name": "辣条",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 200,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": -3,
+          "satisfactionDirect": 5
+        },
+        "summary": "¥2/人/天;饱腹15/营养2/刺激70/食欲+18",
+        "mvp": false,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 2.0,
+          "satiety": 15,
+          "nutrition": 2,
+          "irritation": 70,
+          "appetite": 18,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "零食重口(单人日价)",
+        "id": "FD12",
+        "name": "奶茶",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 450,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": -2,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": -2,
+          "satisfactionDirect": 6
+        },
+        "summary": "¥4.5/人/天;饱腹30/营养8/刺激40/食欲+22",
+        "mvp": true,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 4.5,
+          "satiety": 30,
+          "nutrition": 8,
+          "irritation": 40,
+          "appetite": 22,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "补剂原料(单人日价)",
+        "id": "FD13",
+        "name": "维生素片",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 150,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 3,
+          "satisfactionDirect": -1
+        },
+        "summary": "¥1.5/人/天;饱腹0/营养45(无FD05/06/07热菜肉菜基底时打4折仅+18)/刺激5/食欲-2",
+        "mvp": true,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 1.5,
+          "satiety": 0,
+          "nutrition": 45,
+          "irritation": 5,
+          "appetite": -2,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": true
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "补剂原料(单人日价)",
+        "id": "FD14",
+        "name": "蛋白粉",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 400,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 4,
+          "satisfactionDirect": 0
+        },
+        "summary": "¥4/人/天;饱腹20/营养60/刺激15/食欲-3(体校逆袭核心)",
+        "mvp": false,
+        "ingredient": {
+          "unitPriceCnyPerStudent": 4.0,
+          "satiety": 20,
+          "nutrition": 60,
+          "irritation": 15,
+          "appetite": -3,
+          "isHotOrMeatBase": false,
+          "vitaminDiscountedWithoutBase": false
+        }
+      },
+      {
+        "module": "食堂原料配方池",
+        "subItem": "设施改造(可选)",
+        "id": "FD15",
+        "name": "全自动贩卖机无人食堂",
+        "upgradeCostCny": 4000,
+        "dailyCostCny": -250,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": -1,
+          "healthDeltaDay": -2,
+          "satisfactionDirect": -1
+        },
+        "summary": "裁厨师日省¥250，24小时自助免排队，营养上限锁死34",
+        "mvp": false
+      }
+    ],
+    "手机政策连续滑块": [
+      {
+        "module": "手机政策连续滑块",
+        "subItem": "手机管理(P0-P4)",
+        "id": "P0",
+        "name": "允许带手机且课堂随便玩",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 12,
+        "effects": {
+          "stressDeltaDay": 8,
+          "academicsMultOrDelta": "x0.45",
+          "disciplineDeltaDay": -6,
+          "healthDeltaDay": -2,
+          "satisfactionDirect": 10
+        },
+        "summary": "娱乐回满，摸鱼五排狂喜，唯一可触发EV37自学状元的档位",
+        "mvp": true
+      },
+      {
+        "module": "手机政策连续滑块",
+        "subItem": "手机管理(P0-P4)",
+        "id": "P1",
+        "name": "仅课间与宿舍可用",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 6,
+        "effects": {
+          "stressDeltaDay": 2,
+          "academicsMultOrDelta": "x0.85",
+          "disciplineDeltaDay": -2,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 5
+        },
+        "summary": "每节课收手机耽误前3分钟，偶发漏交小摩擦，不触发EV37",
+        "mvp": false
+      },
+      {
+        "module": "手机政策连续滑块",
+        "subItem": "手机管理(P0-P4)",
+        "id": "P2",
+        "name": "仅限宿舍放学后(推荐基准)",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "x1.00",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "学习与情绪勉强平衡，偶有被窝刷视频",
+        "mvp": true
+      },
+      {
+        "module": "手机政策连续滑块",
+        "subItem": "手机管理(P0-P4)",
+        "id": "P3",
+        "name": "仅限周末离校带回",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": -6,
+        "effects": {
+          "stressDeltaDay": -1,
+          "academicsMultOrDelta": "x1.06",
+          "disciplineDeltaDay": 2,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": -5
+        },
+        "summary": "平时集中收管，周日返校检查易摩擦",
+        "mvp": false
+      },
+      {
+        "module": "手机政策连续滑块",
+        "subItem": "手机管理(P0-P4)",
+        "id": "P4",
+        "name": "全面严禁带手机入校",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": -12,
+        "effects": {
+          "stressDeltaDay": -2,
+          "academicsMultOrDelta": "x1.10",
+          "disciplineDeltaDay": 4,
+          "healthDeltaDay": 1,
+          "satisfactionDirect": -10
+        },
+        "summary": "娱乐需求日跌-12，近7天累计>=3天滋生租机与吊篮走私黑市",
+        "mvp": true
+      }
+    ],
+    "安检与监控自由布点": [
+      {
+        "module": "安检与监控自由布点",
+        "subItem": "可放置物件(任意门洞)",
+        "id": "SEC1",
+        "name": "金属安检门",
+        "upgradeCostCny": 2500,
+        "dailyCostCny": 60,
+        "moduleScore": -4,
+        "effects": {
+          "stressDeltaDay": 2,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 5,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": -6
+        },
+        "summary": "60人课间排队过门耗时5.8分钟，放厕所门口必堵成热锅蚂蚁",
+        "mvp": true
+      },
+      {
+        "module": "安检与监控自由布点",
+        "subItem": "可放置物件(任意门洞)",
+        "id": "SEC2",
+        "name": "手持金属探测棒",
+        "upgradeCostCny": 300,
+        "dailyCostCny": 30,
+        "moduleScore": -2,
+        "effects": {
+          "stressDeltaDay": 1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 3,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": -4
+        },
+        "summary": "单次复查18秒，贴身扫包检查极易惹翻刺头当场发飙",
+        "mvp": false
+      },
+      {
+        "module": "安检与监控自由布点",
+        "subItem": "可放置物件(任意区域)",
+        "id": "SEC3",
+        "name": "声控监听广播大喇叭",
+        "upgradeCostCny": 800,
+        "dailyCostCny": 15,
+        "moduleScore": -10,
+        "effects": {
+          "stressDeltaDay": 3,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 6,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": -5
+        },
+        "summary": "放走廊震慑违纪；放厕所隔间或宿舍内部立刻触发EV41社死风暴红线(48h不拆免职)",
+        "mvp": false
+      },
+      {
+        "module": "安检与监控自由布点",
+        "subItem": "可放置物件(任意区域)",
+        "id": "SEC4",
+        "name": "信号屏蔽器",
+        "upgradeCostCny": 1200,
+        "dailyCostCny": 25,
+        "moduleScore": -5,
+        "effects": {
+          "stressDeltaDay": 1,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 4,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": -5
+        },
+        "summary": "屏蔽范围内手机失灵，学生投诉连不上校园网查资料",
+        "mvp": false
+      },
+      {
+        "module": "安检与监控自由布点",
+        "subItem": "校门开关(政策)",
+        "id": "SEC5",
+        "name": "校门彻底敞开自由外出",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 10,
+        "effects": {
+          "stressDeltaDay": -3,
+          "academicsMultOrDelta": "x0.98",
+          "disciplineDeltaDay": -3,
+          "healthDeltaDay": 2,
+          "satisfactionDirect": 8
+        },
+        "summary": "饥饿下降快;低满意度翻墙不回，高满意度反触发EV42",
+        "mvp": false
+      }
+    ],
+    "红头救火公文": [
+      {
+        "module": "红头救火公文",
+        "subItem": "紧急救急(每局限1次)",
+        "id": "RES01",
+        "name": "县统筹周转垫款函",
+        "upgradeCostCny": -12000,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "余额首次跌破¥0且未低于-¥5000触发;入账+¥12000，下2次拨款各扣¥7500共还¥15000，上级-8，还款期锁>¥5000升级",
+        "mvp": true
+      },
+      {
+        "module": "红头救火公文",
+        "subItem": "紧急救急(每局限1次)",
+        "id": "RES02",
+        "name": "全校听证与公开检讨令",
+        "upgradeCostCny": 2500,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 8
+        },
+        "summary": "满意度<20进第1天警告(非EV41)触发;花¥2500倒计时延至5天并拉回28，锁5天双休禁午夜课且下次月考奖金减半",
+        "mvp": true
+      }
+    ],
+    "上级领导视察": [
+      {
+        "module": "上级领导视察",
+        "subItem": "皮面工程(临时道具)",
+        "id": "INS01",
+        "name": "租摆校门绿植+迎检红横幅",
+        "upgradeCostCny": 800,
+        "dailyCostCny": 120,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "校门印象+25;基础穿帮风险B_prop=12;视察后忘拆每日续租¥120",
+        "mvp": true
+      },
+      {
+        "module": "上级领导视察",
+        "subItem": "皮面工程(临时道具)",
+        "id": "INS02",
+        "name": "背诵迎检标准回答口径并彩排",
+        "upgradeCostCny": 300,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "x0.85",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": -3
+        },
+        "summary": "抽问印象+22;基础穿帮风险B_prop=18;占2节课致当日学业x0.85且满意度-3;低满意度易爆EV44",
+        "mvp": true
+      },
+      {
+        "module": "上级领导视察",
+        "subItem": "皮面工程(临时动作)",
+        "id": "INS03",
+        "name": "午夜课表藏抽屉+突击刷体育自习",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "课表印象+28;基础穿帮风险B_prop=20;触发折腾度+15",
+        "mvp": false
+      },
+      {
+        "module": "上级领导视察",
+        "subItem": "皮面工程(临时道具)",
+        "id": "INS04",
+        "name": "大通铺/旱厕挂遮羞布帘+狂喷清新剂",
+        "upgradeCostCny": 500,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "宿舍/厕所视觉+24;基础穿帮风险B_prop=22;1天失效或忘拆遇风掀开触发EV48",
+        "mvp": false
+      },
+      {
+        "module": "上级领导视察",
+        "subItem": "皮面工程(临时道具)",
+        "id": "INS05",
+        "name": "食堂窗口摆领导试吃示范菜盆",
+        "upgradeCostCny": 600,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "食堂外观+26;基础穿帮风险B_prop=25;后厨照旧极易穿帮触发EV45",
+        "mvp": false
+      },
+      {
+        "module": "上级领导视察",
+        "subItem": "双轨触发(主动评优)",
+        "id": "INS_APP",
+        "name": "专项评优视察申请函",
+        "upgradeCostCny": 1500,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "提前48h通知;>=85且0穿帮奖+¥5500/上级+8;每学期限2次冷却20天且第2次奖金减半;RES01锁定期禁申",
+        "mvp": false
+      },
+      {
+        "module": "上级领导视察",
+        "subItem": "双轨触发(被动突击)",
+        "id": "INS_PASS",
+        "name": "不打招呼突击抽查通知",
+        "upgradeCostCny": 0,
+        "dailyCostCny": 0,
+        "moduleScore": 0,
+        "effects": {
+          "stressDeltaDay": 0,
+          "academicsMultOrDelta": "0",
+          "disciplineDeltaDay": 0,
+          "healthDeltaDay": 0,
+          "satisfactionDirect": 0
+        },
+        "summary": "保底Day10/Day40触发(12h窗口);督导关注值满100额外加插(同学期最多+1次且间隔>=12天)",
+        "mvp": true
+      }
+    ]
+  }
+}

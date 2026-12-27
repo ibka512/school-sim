@@ -1,0 +1,824 @@
+{
+  "schemaVersion": "1.3-draft",
+  "source": "out/tables/events.csv",
+  "totalCount": 48,
+  "mvpCount": 20,
+  "events": [
+    {
+      "id": "EV01",
+      "category": "负向",
+      "name": "下课百米冲刺排队",
+      "chainParent": null,
+      "triggerCondition": "厕所=L1且持续>=2天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -4.0,
+        "academics": -0.5,
+        "supervisor": -1.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "就6个坑全班五十人，下课五分钟光冲刺就要两分钟，进教室老师以为我逃课了。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV02",
+      "category": "负向",
+      "name": "厕所没纸互助贴",
+      "chainParent": null,
+      "triggerCondition": "清洁政策=CLN1且持续>=3天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -3.0,
+        "academics": 0.0,
+        "supervisor": -1.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "校园墙求助：二楼东边急需一包餐巾纸，在线等，愿意用半包辣条换。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV03",
+      "category": "负向",
+      "name": "早读全班集体钓鱼",
+      "chainParent": null,
+      "triggerCondition": "作息=L3或L4且平均疲劳>=65",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -3.0,
+        "academics": -1.2,
+        "supervisor": 0.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "早上五点五十站着读古诗，前排点头如捣蒜，后排已经站出太极拳架势了。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV04",
+      "category": "负向",
+      "name": "晚自习睡着流口水",
+      "chainParent": null,
+      "triggerCondition": "排课密度=DEN3且作息>=L3",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -2.0,
+        "academics": -0.8,
+        "supervisor": 0.0,
+        "durationDays": 1
+      },
+      "sampleCopy": "英语老师没收了七个风油精和两瓶冰美式，说再抹下去教室要腌入味了。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV05",
+      "category": "负向",
+      "name": "老宿舍晚高峰跳闸",
+      "chainParent": null,
+      "triggerCondition": "宿舍=L1且运行>=4天",
+      "effects": {
+        "cash": -3000,
+        "satisfaction": -3.0,
+        "academics": 0.0,
+        "supervisor": -1.0,
+        "durationDays": 1
+      },
+      "sampleCopy": "吹风机刚开三秒整层全黑，男生宿舍瞬间发出猴山一样的欢呼声。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV06",
+      "category": "负向",
+      "name": "澡堂冷水极限挑战",
+      "chainParent": null,
+      "triggerCondition": "宿舍=L1且持续>=6天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -4.0,
+        "academics": 0.0,
+        "supervisor": 0.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "今晚热水额度抢光了，洗头洗到一半变冰水，室友唱起了励志金曲帮我硬扛。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV07",
+      "category": "负向",
+      "name": "土豆丝涨价维权",
+      "chainParent": null,
+      "triggerCondition": "近7天累计>=2天开启温和增收且满意度<65",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -5.0,
+        "academics": 0.0,
+        "supervisor": -2.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "食堂土豆丝涨了五毛，肉末少到需要拿显微镜找，校园墙连夜盖了三百楼。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV08",
+      "category": "负向",
+      "name": "周末补课点灯出圈",
+      "chainParent": null,
+      "triggerCondition": "周末补课=WK3且持续>=1个周末",
+      "effects": {
+        "cash": -2000,
+        "satisfaction": -8.0,
+        "academics": -0.5,
+        "supervisor": -6.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "匿名投稿配了张晚九点教学楼灯火通明的图，评论区问这是学校还是通宵自习馆。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV09",
+      "category": "负向",
+      "name": "突击查寝大翻车",
+      "chainParent": null,
+      "triggerCondition": "查寝政策=CHK3且刺头占比>=12%",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -6.0,
+        "academics": 0.0,
+        "supervisor": -2.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "宿管拎走了半箱泡面和一把木吉他，明天公告栏贴出《关于规范寝室文化建设的通告》。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV10",
+      "category": "负向",
+      "name": "体育课集体生病",
+      "chainParent": null,
+      "triggerCondition": "科目组合=SUB1且连续>=5天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -4.0,
+        "academics": -0.3,
+        "supervisor": -1.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "数学老师第N次走进来宣布体育老师感冒了，后排兄弟默默把篮球塞回桌肚。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV11",
+      "category": "正向",
+      "name": "免费厕纸盒上热榜",
+      "chainParent": null,
+      "triggerCondition": "厕所>=L2且清洁政策=CLN3",
+      "effects": {
+        "cash": 500,
+        "satisfaction": 6.0,
+        "academics": 0.0,
+        "supervisor": 4.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "兄弟们快去看，三楼厕所居然配了大卷纸和柠檬洗手液，这校长能处！",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV12",
+      "category": "正向",
+      "name": "名师公开课爆场",
+      "chainParent": null,
+      "triggerCondition": "师资>=T2且教室>=C2",
+      "effects": {
+        "cash": 1500,
+        "satisfaction": 4.0,
+        "academics": 2.0,
+        "supervisor": 5.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "这节化学课居然把隔壁班偷听的都吸引了，下课大家头一次舍不得走。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV13",
+      "category": "正向",
+      "name": "自习互助小组自发成形",
+      "chainParent": null,
+      "triggerCondition": "满意度>=70且平均疲劳<=55",
+      "effects": {
+        "cash": 0,
+        "satisfaction": 3.0,
+        "academics": 1.8,
+        "supervisor": 2.0,
+        "durationDays": 4
+      },
+      "sampleCopy": "睡够了脑子真清醒，学霸在走廊白板上讲题，围了一圈平时爱睡觉的哥们。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV14",
+      "category": "正向",
+      "name": "卫生流动红旗到手",
+      "chainParent": null,
+      "triggerCondition": "厕所>=L2且清洁政策>=CLN2且持续>=5天（15天冷却，同学期第2次奖金减半）",
+      "effects": {
+        "cash": 4000,
+        "satisfaction": 3.0,
+        "academics": 0.0,
+        "supervisor": 6.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "评估组进门深吸一口气愣住了，临走特批了一笔卫生示范奖金。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV15",
+      "category": "正向",
+      "name": "校园墙彩虹屁小作文",
+      "chainParent": null,
+      "triggerCondition": "宿舍>=L2且教室>=C2且满意度>=75（15天冷却，同学期第2次奖金减半）",
+      "effects": {
+        "cash": 2000,
+        "satisfaction": 5.0,
+        "academics": 0.5,
+        "supervisor": 4.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "今天在操场吹着风突然觉得，能洗上全天热水澡还有空调吹，上学也没那么难熬。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV16",
+      "category": "连锁",
+      "name": "厕所排污管彻底堵死",
+      "chainParent": "EV01",
+      "triggerCondition": "EV01发生后3天内仍未升级厕所",
+      "effects": {
+        "cash": -5000,
+        "satisfaction": -7.0,
+        "academics": -1.0,
+        "supervisor": -4.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "一楼弥漫着令人窒息的味道，教学楼被迫开窗通风，冬天全班裹着羽绒服听课。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV17",
+      "category": "连锁",
+      "name": "家长群百条长语音轰炸教务处",
+      "chainParent": "EV08",
+      "triggerCondition": "EV08发生后仍保持WK3补课",
+      "effects": {
+        "cash": -4000,
+        "satisfaction": -8.0,
+        "academics": -1.0,
+        "supervisor": -10.0,
+        "durationDays": 4
+      },
+      "sampleCopy": "家长代表连夜发了六十条六十秒语音方阵，督导组要求三天内交一份《作息调整说明》。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV18",
+      "category": "连锁",
+      "name": "全校晚自习集体停电",
+      "chainParent": "EV05",
+      "triggerCondition": "EV05发生后未升宿舍且满意度<50",
+      "effects": {
+        "cash": -2500,
+        "satisfaction": -5.0,
+        "academics": -0.8,
+        "supervisor": -3.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "刚修好的老线路又撑不住了，男生顺势开了场手机手电筒演唱会。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV19",
+      "category": "连锁",
+      "name": "厕纸引发的模范标兵",
+      "chainParent": "EV11",
+      "triggerCondition": "EV11触发后维持CLN3达7天（每学期限1次）",
+      "effects": {
+        "cash": 3000,
+        "satisfaction": 4.0,
+        "academics": 0.5,
+        "supervisor": 6.0,
+        "durationDays": 4
+      },
+      "sampleCopy": "外校校长带团来参观咱们的厕所，学生自发当起了讲解员，场面一度十分离谱。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV20",
+      "category": "连锁",
+      "name": "督导回访大反转",
+      "chainParent": "EV17",
+      "triggerCondition": "EV17触发后5天内改回双休且满意度>=55",
+      "effects": {
+        "cash": 2000,
+        "satisfaction": 7.0,
+        "academics": 0.5,
+        "supervisor": 8.0,
+        "durationDays": 4
+      },
+      "sampleCopy": "评估组本来准备扣考核分，结果撞见学生课间在操场打比赛，临走写了个《整改到位好评》。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV21",
+      "category": "负向",
+      "name": "三楼旱厕味飘进教导处",
+      "chainParent": null,
+      "triggerCondition": "拆掉厕所冲水箱且持续>=2天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -6.0,
+        "academics": -0.5,
+        "supervisor": -3.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "自从冲水箱被搬走卖废铁，三楼顺风能熏醒两间教室，教导主任天天含薄荷糖办公。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV22",
+      "category": "负向",
+      "name": "矮隔板尴尬对视哲学",
+      "chainParent": null,
+      "triggerCondition": "拆掉厕所隐私隔板且持续>=1天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -7.0,
+        "academics": 0.0,
+        "supervisor": -2.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "进门那一刻全班目光隔着矮板对视，大家突然悟了，原来同窗情谊真的需要多一点边界感。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV23",
+      "category": "负向",
+      "name": "全校挤一间厕：家长群刷屏发问",
+      "chainParent": null,
+      "triggerCondition": "拆墙改超大无性别单排共享厕（全校挤一间厕）且持续>=1天",
+      "effects": {
+        "cash": -1500,
+        "satisfaction": -9.0,
+        "academics": 0.0,
+        "supervisor": -8.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "把隔墙一通只留一排大隔间，全校排队绕出走廊，家长群直接刷屏问这是创新设计还是极限挑战。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV24",
+      "category": "负向",
+      "name": "黑板长满函数语文老师斗地主",
+      "chainParent": null,
+      "triggerCondition": "单日课表排数学>=8节且近7天累计>=2天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -5.0,
+        "academics": -0.6,
+        "supervisor": -1.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "今天第八节还是数学，我做梦都在求导，路过办公室看见语文老师都在研究牌型了。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV25",
+      "category": "连锁",
+      "name": "数学组嗓子集体冒烟门卫代讲几何",
+      "chainParent": "EV24",
+      "triggerCondition": "EV24后教师疲劳>=85或单科老师近7天累计超负荷>=3天",
+      "effects": {
+        "cash": -1200,
+        "satisfaction": -6.0,
+        "academics": -1.8,
+        "supervisor": -3.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "数学组三位老师同时嗓子哑得像鸭子被迫回家喝胖大海，最后一节课门卫大爷拿大扫帚画辅助线。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV26",
+      "category": "负向",
+      "name": "凌晨三点亮如白昼像灯塔",
+      "chainParent": null,
+      "triggerCondition": "午夜00:00-06:00排课>=4节且近7天累计>=2天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -8.0,
+        "academics": -1.2,
+        "supervisor": -5.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "隔壁早餐摊以为咱学校在拍夜戏赶通告，我爸半夜视频看我还在抄圆锥曲线。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV27",
+      "category": "正向",
+      "name": "午夜奥数黑马刷出全县第一",
+      "chainParent": null,
+      "triggerCondition": "午夜00:00-06:00排数学>=4节且近7天累计>=3天，班级含5%夜猫子学霸（每学期限1次）",
+      "effects": {
+        "cash": 3000,
+        "satisfaction": 3.0,
+        "academics": 2.5,
+        "supervisor": 5.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "全班都在打哈欠，就后排那俩猫头鹰选手半夜脑子发光，联考居然把县一中压下去了。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV28",
+      "category": "负向",
+      "name": "刚起床又强行熄灯宿管睡懵了",
+      "chainParent": null,
+      "triggerCondition": "24h作息存在起床后2小时内紧接睡觉且持续>=2天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -6.0,
+        "academics": -0.8,
+        "supervisor": -2.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "我刚把牙刷插嘴里就听见吹熄灯哨，宿管大姨站在门口拿着手电筒问自己现在是早还是晚。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV29",
+      "category": "负向",
+      "name": "百人仓库大通铺深夜演唱会",
+      "chainParent": null,
+      "triggerCondition": "宿舍拆光隔墙改成全校无隔断大通铺且持续>=2天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -7.0,
+        "academics": -0.5,
+        "supervisor": -3.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "一百张床连成一片操场，晚上十一点半只要一人清嗓子，整栋仓库就能开无伴奏合唱会。",
+      "mvp": true,
+      "stage": "1"
+    },
+    {
+      "id": "EV30",
+      "category": "连锁",
+      "name": "一人打喷嚏全楼接龙变合奏",
+      "chainParent": "EV29",
+      "triggerCondition": "EV29发生后大通铺卫生<40且持续>=3天",
+      "effects": {
+        "cash": -3500,
+        "satisfaction": -6.0,
+        "academics": -1.2,
+        "supervisor": -4.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "西边靠门兄弟打个喷嚏，东边墙角瞬间跟着响成一片，校医室的板蓝根直接发空了。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV31",
+      "category": "负向",
+      "name": "校长亲手拉总闸借月光背出师表",
+      "chainParent": null,
+      "triggerCondition": "手动拉下宿舍或教学楼总闸断电>=2晚",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -5.0,
+        "academics": -0.5,
+        "supervisor": -2.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "晚九点准时咔哒一声全黑，前排学霸直接搬凳子到走廊窗户下，借着月亮继续背文言文。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV32",
+      "category": "负向",
+      "name": "连啃四天纯馒头辣酱成硬通货",
+      "chainParent": null,
+      "triggerCondition": "近7天累计>=4天无热菜/肉菜（仅含主食、咸菜或补剂）",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -7.0,
+        "academics": -0.4,
+        "supervisor": -2.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "今天已经是第四天纯白馒头配白开水了，宿舍里现在半勺秘制辣椒酱能换两支黑笔。",
+      "mvp": true,
+      "stage": "2"
+    },
+    {
+      "id": "EV33",
+      "category": "负向",
+      "name": "全冰块食堂集体牙酸请假停课",
+      "chainParent": null,
+      "triggerCondition": "食堂配方仅含冰块导致健康肠胃暗条N07跌破30（常温约2天）",
+      "effects": {
+        "cash": -6000,
+        "satisfaction": -12.0,
+        "academics": -1.5,
+        "supervisor": -7.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "中午端上来一碗晶莹冰块，下午全班整齐划一捂着腮帮子喊冰牙，校医室热水袋全借光，被迫停课退餐费加买姜茶。",
+      "mvp": true,
+      "stage": "2"
+    },
+    {
+      "id": "EV34",
+      "category": "正向",
+      "name": "三十八度酷暑卖冰块封神",
+      "chainParent": null,
+      "triggerCondition": "气温>=38°C（含秋老虎/酷暑）且食堂菜单包含冰块或冰水（15天冷却，同学期第2次奖金减半）",
+      "effects": {
+        "cash": 2500,
+        "satisfaction": 5.0,
+        "academics": 0.0,
+        "supervisor": 2.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "操场水泥地能煎鸡蛋，校长居然端出两大桶冰水冰块免费加，校园墙一小时夸了两百楼。",
+      "mvp": true,
+      "stage": "2"
+    },
+    {
+      "id": "EV35",
+      "category": "正向",
+      "name": "县运会横扫金牌体校特批奖",
+      "chainParent": null,
+      "triggerCondition": "一周体育课占比>=60%且食堂含鸡腿或蛋白粉持续>=7天（每学期限1次）",
+      "effects": {
+        "cash": 6000,
+        "satisfaction": 6.0,
+        "academics": -0.5,
+        "supervisor": 6.0,
+        "durationDays": 4
+      },
+      "sampleCopy": "虽然月考数学卷子交了不少白卷，但县运会咱包揽了全部短跑金牌，体校老师上门抢人了。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV36",
+      "category": "负向",
+      "name": "全班联机五排讲台喊破喉咙",
+      "chainParent": null,
+      "triggerCondition": "手机政策=P0(课堂随便玩)且持续>=3天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": 3.0,
+        "academics": -2.5,
+        "supervisor": -4.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "第三排刚才团战赢了直接拍桌子欢呼，班主任在讲台上讲三角函数讲到像背景音乐。",
+      "mvp": true,
+      "stage": "2"
+    },
+    {
+      "id": "EV37",
+      "category": "正向",
+      "name": "学霸连线名校网课冒出自学状元",
+      "chainParent": null,
+      "triggerCondition": "手机政策=P0（课堂随便玩）且卷王满意度>=70，近7天累计>=4天（15天冷却，同学期第2次奖金减半）",
+      "effects": {
+        "cash": 1000,
+        "satisfaction": 4.0,
+        "academics": 2.2,
+        "supervisor": 4.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "别人拿手机开黑，前排大神直接拿手机连上省城名师回放，硬生生把月考提了六十分。",
+      "mvp": true,
+      "stage": "2"
+    },
+    {
+      "id": "EV38",
+      "category": "负向",
+      "name": "宿管阳台吊篮走私十台备用机",
+      "chainParent": null,
+      "triggerCondition": "手机政策=P4（全面严禁带入）且近7天累计>=3天",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -5.0,
+        "academics": 0.0,
+        "supervisor": -1.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "昨晚三楼用床单拴了个塑料桶往下吊充电宝和二手备用机，被值班老师当成钓鱼现场抓包。",
+      "mvp": true,
+      "stage": "2"
+    },
+    {
+      "id": "EV39",
+      "category": "负向",
+      "name": "厕所安检门前排队急成热锅蚂蚁",
+      "chainParent": null,
+      "triggerCondition": "厕所门口摆放金属探测仪且课间排队耗时>5分钟",
+      "effects": {
+        "cash": 0,
+        "satisfaction": -9.0,
+        "academics": -0.8,
+        "supervisor": -3.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "下课五分钟安检门哔哔响个不停，裤子拉链都要扫十八秒，门口队伍排成了长龙原地跺脚。",
+      "mvp": true,
+      "stage": "2"
+    },
+    {
+      "id": "EV40",
+      "category": "连锁",
+      "name": "同学嫌检查太慢当场发飙成热梗",
+      "chainParent": "EV39",
+      "triggerCondition": "EV39后仍保留厕所安检且没收策略为当场摔机或严惩",
+      "effects": {
+        "cash": -2000,
+        "satisfaction": -10.0,
+        "academics": -0.5,
+        "supervisor": -8.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "兄弟本来就急着上厕所，又被拿着探测棒来回扫了三遍书包，吐槽视频直接冲上了校园热榜。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV41",
+      "category": "红线",
+      "name": "声控抓说话大喇叭社死风暴",
+      "chainParent": null,
+      "triggerCondition": "厕所隔间或宿舍内部摆放声控监听广播大喇叭",
+      "effects": {
+        "cash": -8000,
+        "satisfaction": -25.0,
+        "academics": -1.0,
+        "supervisor": -20.0,
+        "durationDays": 2
+      },
+      "sampleCopy": "连上厕所咳嗽一声头顶大喇叭都自动播报『检测到异常响动』，家长五分钟打爆校长专线，48小时不拆直接收拾铺盖。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV42",
+      "category": "正向",
+      "name": "校门敞开吃完烧烤乖乖回班自习",
+      "chainParent": null,
+      "triggerCondition": "校门设为自由外出且全校满意度>=65（15天冷却，同学期第2次奖金减半）",
+      "effects": {
+        "cash": 500,
+        "satisfaction": 4.0,
+        "academics": 0.5,
+        "supervisor": 2.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "校长把铁门一敞开大家反而不好意思逃课了，晚饭后溜出去吃两串烤面筋，七点准时全坐回教室。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV43",
+      "category": "负向",
+      "name": "领导刚进门旱厕味先飘出来",
+      "chainParent": null,
+      "triggerCondition": "视察巡检至厕所站且已拆冲水箱(旱厕)或卫生<35，穿帮判定失败或未整改",
+      "effects": {
+        "cash": -2500,
+        "satisfaction": -6.0,
+        "academics": 0.0,
+        "supervisor": -10.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "评估组领队刚跨进校门深吸一口气，皱着眉问旁边是不是在沤农家肥，教导主任端着茶杯脚趾抠穿了鞋底。",
+      "mvp": true,
+      "stage": "3"
+    },
+    {
+      "id": "EV44",
+      "category": "负向",
+      "name": "背好口径临场反水供出午夜数学",
+      "chainParent": null,
+      "triggerCondition": "视察启用INS02背口径且近7天午夜00:00-06:00排数学>=4节，抽问穿帮判定失败",
+      "effects": {
+        "cash": -3000,
+        "satisfaction": -5.0,
+        "academics": -0.8,
+        "supervisor": -12.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "领队笑眯眯问昨晚睡得好不好，前排困懵的兄弟张口就来：报告领导，凌晨三点半那节圆锥曲线讲得特别提神！",
+      "mvp": true,
+      "stage": "3"
+    },
+    {
+      "id": "EV45",
+      "category": "负向",
+      "name": "全冰块菜单撞上营养专项抽查",
+      "chainParent": null,
+      "triggerCondition": "视察巡检至食堂站且当日配方仅含冰块或无热菜/肉菜（含INS05试吃盆穿帮失败）",
+      "effects": {
+        "cash": -3500,
+        "satisfaction": -8.0,
+        "academics": -0.5,
+        "supervisor": -11.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "领队端起试吃盆夸荤素搭配挺好，一扭头看见旁边学生碗里叮当作响全是纯冰块，当场掏出红笔开整改单。",
+      "mvp": true,
+      "stage": "3"
+    },
+    {
+      "id": "EV46",
+      "category": "正向",
+      "name": "皮面工程满分糊弄喜提流动红旗",
+      "chainParent": null,
+      "triggerCondition": "本次视察启用>=2项皮面道具且全站穿帮判定全部通过，综合分>=85（每学期限1次，冷却20天）",
+      "effects": {
+        "cash": 4500,
+        "satisfaction": 4.0,
+        "academics": 0.0,
+        "supervisor": 8.0,
+        "durationDays": 4
+      },
+      "sampleCopy": "绿植刚撤走学生才敢喘大气，校园墙全在刷屏：咱校长不去拍电影可惜了，愣是把大通铺演出了示范名校的气派！",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV47",
+      "category": "负向",
+      "name": "走廊加座超员撞枪口现场问责",
+      "chainParent": null,
+      "triggerCondition": "视察巡检至教学楼站且处于扩招超员未扩容状态（走廊加座或挤床触发）",
+      "effects": {
+        "cash": -2000,
+        "satisfaction": -6.0,
+        "academics": -1.0,
+        "supervisor": -9.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "评估组顺着走廊一数，教室外面齐刷刷坐了两排听课小板凳，领队扶了扶眼镜问这是不是新开的露天旁听席。",
+      "mvp": false,
+      "stage": "v1.0"
+    },
+    {
+      "id": "EV48",
+      "category": "连锁",
+      "name": "迎检摆拍忘拆布帘被大风当场掀开",
+      "chainParent": "INS04",
+      "triggerCondition": "启用INS04临时遮羞布帘且在宿舍或厕所站穿帮失败，或视察后24小时内忘拆撞上回访",
+      "effects": {
+        "cash": -2800,
+        "satisfaction": -7.0,
+        "academics": 0.0,
+        "supervisor": -10.0,
+        "durationDays": 3
+      },
+      "sampleCopy": "一阵穿堂风把临时挂的碎花布帘吹上了房梁，后面一百张大通铺和没水箱的矮隔板一览无余，现场安静得只剩风声。",
+      "mvp": false,
+      "stage": "v1.0"
+    }
+  ]
+}
