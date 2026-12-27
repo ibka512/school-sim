@@ -18,6 +18,10 @@ import {
   copyDayToDays,
   clearDay,
   applyRoutineToDaySlots,
+  TIME_BLOCKS,
+  BLOCK_PRESETS,
+  summarizeBlockSlots,
+  applyBlockPresetToDay,
 } from '../src/ui/timetable.js';
 import { EVENT_TAB_MAP, createDanmakuQueue } from '../src/ui/danmaku.js';
 import { createModalQueue } from '../src/ui/modals.js';
@@ -55,6 +59,35 @@ test('timetable pure helpers: brush, copyWeek, copyDays, clearDay, routine', () 
   assert.equal(routineSlots[7], 'math');
   assert.equal(routineSlots[12], 'empty');
   assert.equal(routineSlots[13], 'empty');
+});
+
+test('timetable block helpers: 4 blocks cover 0-23h, presets apply purely, summaries detect midnight', () => {
+  assert.equal(TIME_BLOCKS.length, 4);
+  const allHours = TIME_BLOCKS.flatMap((b) => b.hours);
+  assert.deepEqual(
+    allHours,
+    Array.from({ length: 24 }, (_, i) => i)
+  );
+  assert.equal(BLOCK_PRESETS.length, 6);
+
+  const s = createInitialState(1);
+  const nightMath = applyBlockPresetToDay(s.timetable, 0, 'night', 'all_math');
+  assert.deepEqual(nightMath[0].slice(0, 6), Array(6).fill('math'));
+  assert.deepEqual(s.timetable[0].slice(0, 6), Array(6).fill('sleep')); // pure
+
+  const nightSummary = summarizeBlockSlots(nightMath[0], TIME_BLOCKS[0]);
+  assert.equal(nightSummary.summaryText, '数学×6');
+  assert.equal(nightSummary.hasMidnightClass, true);
+
+  const mixDay = applyBlockPresetToDay(nightMath, 0, 'morning', 'core_mix');
+  assert.deepEqual(mixDay[0].slice(6, 12), ['chinese', 'math', 'english', 'math', 'chinese', 'english']);
+  const mixSummary = summarizeBlockSlots(mixDay[0], TIME_BLOCKS[1]);
+  assert.equal(mixSummary.summaryText, '语文×2 数学×2 英语×2');
+  assert.equal(mixSummary.hasMidnightClass, false);
+
+  const clearedEvening = applyBlockPresetToDay(mixDay, 0, 'evening', 'clear_block');
+  assert.deepEqual(clearedEvening[0].slice(18, 24), Array(6).fill('empty'));
+  assert.equal(summarizeBlockSlots(clearedEvening[0], TIME_BLOCKS[3]).summaryText, '空白×6');
 });
 
 test('timetable engine rules: >=8 same subject decay/fatigue, midnight x1.8 cost, Shift_bio', () => {

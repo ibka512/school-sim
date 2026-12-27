@@ -4,10 +4,10 @@ function formatMoney(amount) {
   return n < 0 ? `-¥${abs}` : `¥${abs}`;
 }
 
-function getSatFace(sat) {
-  if (sat >= 70) return { emoji: '😊', cls: 'is-safe' };
-  if (sat >= 40) return { emoji: '😐', cls: 'is-warn' };
-  return { emoji: '😠', cls: 'is-danger' };
+function getSatStatus(sat) {
+  if (sat >= 70) return { label: '稳', cls: 'is-safe' };
+  if (sat >= 40) return { label: '忧', cls: 'is-warn' };
+  return { label: '危', cls: 'is-danger' };
 }
 
 function formatClock(clockMinutes) {
@@ -23,86 +23,110 @@ function triggerFlash(el, cls) {
   el.classList.add(cls);
 }
 
-export function mountTopbar(container, { onSpeedChange, onRequestRestart }) {
+export function mountTopbar(container, { speedContainer, sheet, onSpeedChange, onRequestRestart }) {
   container.innerHTML = `
-    <div class="topbar-row-1">
-      <div class="seal-brand">县第二中学</div>
-      <div class="topbar-metric" aria-label="资金余额与日收支">
-        <span class="topbar-cash-main num" data-el="cash">¥50,000</span>
-        <span class="topbar-cash-delta num is-neg" data-el="dailyDelta">-800/天</span>
+    <div class="topbar-slim">
+      <div class="seal-brand" aria-label="县第二中学">二中</div>
+      <div class="topbar-kpi" aria-label="资金余额与日收支">
+        <span class="kpi-main num" data-el="cash">¥50,000</span>
+        <span class="kpi-sub num is-neg" data-el="dailyDelta">-800/天</span>
       </div>
-      <div class="topbar-sat num is-warn" data-el="sat" aria-label="满意度">50 😐</div>
-      <button type="button" class="menu-btn" data-el="menuBtn" aria-expanded="false" aria-label="打开局务菜单">局务</button>
+      <div class="topbar-kpi topbar-kpi-sat" aria-label="满意度">
+        <span class="kpi-sat-line num is-warn" data-el="sat">
+          <span class="sat-dot" aria-hidden="true"></span>
+          <span data-el="satNum">50</span>
+          <span data-el="satWord">忧</span>
+        </span>
+        <span class="kpi-sub">满意</span>
+      </div>
+      <div class="topbar-kpi topbar-kpi-time" aria-label="当前天数与时刻">
+        <span class="kpi-main num" data-el="dayLabel">第 1 天</span>
+        <span class="kpi-sub num" data-el="clockTime">06:30</span>
+      </div>
+      <button type="button" class="detail-btn" data-el="detailBtn" aria-label="查看局务详情">详情</button>
     </div>
-    <div class="topbar-row-2">
-      <div class="topbar-time">
-        <span class="topbar-clock num" data-el="clock">第 1 天 06:30</span>
-        <span class="topbar-grant num" data-el="grant">距拨款 14 天</span>
-      </div>
+  `;
+
+  if (speedContainer) {
+    speedContainer.innerHTML = `
+      <div class="speed-meta num" data-el="grant">距拨款 15 天</div>
       <div class="speed-group" role="group" aria-label="时间流速控制">
         <button type="button" class="speed-btn" data-speed="0">暂停</button>
         <button type="button" class="speed-btn is-active" data-speed="1">1x</button>
         <button type="button" class="speed-btn" data-speed="2">2x</button>
         <button type="button" class="speed-btn" data-speed="4">4x</button>
       </div>
-    </div>
-  `;
-
-  const drawer = document.createElement('div');
-  drawer.className = 'office-drawer';
-  drawer.setAttribute('role', 'dialog');
-  drawer.setAttribute('aria-label', '局务菜单');
-  drawer.innerHTML = `
-    <h2 class="office-title">校长局务简报</h2>
-    <div class="office-kv"><span>考核均分</span><strong class="num" data-el="acad">62.0</strong></div>
-    <div class="office-kv"><span>上级评价</span><strong class="num" data-el="sup">60</strong></div>
-    <div class="office-kv"><span>教师疲劳</span><strong class="num" data-el="tfat">20</strong></div>
-    <div class="office-kv"><span>政策折腾度</span><strong class="num" data-el="churn">0</strong></div>
-    <div class="office-kv"><span>生物钟偏移</span><strong class="num" data-el="shiftBio">0h</strong></div>
-    <button type="button" class="office-restart-btn" data-el="restartBtn">重开新局</button>
-  `;
-  container.parentElement.appendChild(drawer);
+    `;
+  }
 
   const cashEl = container.querySelector('[data-el="cash"]');
   const deltaEl = container.querySelector('[data-el="dailyDelta"]');
-  const satEl = container.querySelector('[data-el="sat"]');
-  const clockEl = container.querySelector('[data-el="clock"]');
-  const grantEl = container.querySelector('[data-el="grant"]');
-  const menuBtn = container.querySelector('[data-el="menuBtn"]');
-  const speedBtns = Array.from(container.querySelectorAll('.speed-btn'));
+  const satWrapEl = container.querySelector('[data-el="sat"]');
+  const satNumEl = container.querySelector('[data-el="satNum"]');
+  const satWordEl = container.querySelector('[data-el="satWord"]');
+  const dayLabelEl = container.querySelector('[data-el="dayLabel"]');
+  const clockTimeEl = container.querySelector('[data-el="clockTime"]');
+  const detailBtn = container.querySelector('[data-el="detailBtn"]');
 
-  const acadEl = drawer.querySelector('[data-el="acad"]');
-  const supEl = drawer.querySelector('[data-el="sup"]');
-  const tfatEl = drawer.querySelector('[data-el="tfat"]');
-  const churnEl = drawer.querySelector('[data-el="churn"]');
-  const shiftBioEl = drawer.querySelector('[data-el="shiftBio"]');
-  const restartBtn = drawer.querySelector('[data-el="restartBtn"]');
+  const grantEl = speedContainer?.querySelector('[data-el="grant"]') ?? null;
+  const speedBtns = speedContainer ? Array.from(speedContainer.querySelectorAll('.speed-btn')) : [];
 
   let lastCash = null;
   let lastSat = null;
-  let menuOpen = false;
+  let latestSnapshot = null;
 
-  const setMenuOpen = (open) => {
-    menuOpen = open;
-    drawer.classList.toggle('is-open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
-  };
+  function openDetailSheet() {
+    if (!sheet || !latestSnapshot) return;
+    const { state, dailyNetEstimate, clockMinutes } = latestSnapshot;
+    const mod = state.day % 15;
+    const daysToGrant = mod === 0 ? 15 : 15 - mod;
+    const net = Math.round(dailyNetEstimate);
+    const satVal = Math.round(state.satisfaction.school);
 
-  menuBtn.addEventListener('click', () => setMenuOpen(!menuOpen));
-  restartBtn.addEventListener('click', () => {
-    setMenuOpen(false);
-    onRequestRestart();
-  });
+    const bodyHtml = `
+      <div class="detail-grid num">
+        <div class="detail-row"><span>当前时刻</span><strong>第 ${state.day + 1} 天 ${formatClock(clockMinutes)}</strong></div>
+        <div class="detail-row"><span>账面资金</span><strong>${formatMoney(state.cash)}</strong></div>
+        <div class="detail-row"><span>日收支估算</span><strong class="${net < 0 ? 'is-neg' : 'is-pos'}">${net >= 0 ? '+' : ''}${net}/天</strong></div>
+        <div class="detail-row"><span>距下次拨款</span><strong>${daysToGrant} 天</strong></div>
+        <div class="detail-row"><span>综合满意度</span><strong>${satVal}</strong></div>
+        <div class="detail-row"><span>考核均分</span><strong>${state.stats.academics.toFixed(1)}</strong></div>
+        <div class="detail-row"><span>上级评价</span><strong>${Math.round(state.stats.supervisor)}</strong></div>
+        <div class="detail-row"><span>教师疲劳</span><strong>${Math.round(state.stats.teacherFatigue ?? 20)}</strong></div>
+        <div class="detail-row"><span>政策折腾度</span><strong>${Math.round(state.churn)}</strong></div>
+        <div class="detail-row"><span>生物钟偏移</span><strong>${state.hiddenNeeds.N06 ?? 0}h</strong></div>
+      </div>
+      <div class="sheet-action-stack">
+        <button type="button" class="btn-danger-outline sheet-primary-btn" data-act="restart">重开新局</button>
+      </div>
+    `;
+
+    sheet.open({
+      title: '校长局务简报',
+      subtitle: '县第二中学 · 实时财务与状态明细',
+      bodyHtml,
+      dismissible: true,
+      onMount(bodyEl, { close }) {
+        bodyEl.querySelector('[data-act="restart"]').addEventListener('click', () => {
+          close();
+          onRequestRestart();
+        });
+      },
+    });
+  }
+
+  detailBtn.addEventListener('click', openDetailSheet);
 
   for (const btn of speedBtns) {
     btn.addEventListener('click', () => {
-      const s = Number(btn.dataset.speed);
-      onSpeedChange(s);
+      onSpeedChange(Number(btn.dataset.speed));
     });
   }
 
   return {
     update({ state, clockMinutes, speed, dailyNetEstimate }) {
+      latestSnapshot = { state, clockMinutes, speed, dailyNetEstimate };
+
       const cash = Math.round(state.cash);
       cashEl.textContent = formatMoney(cash);
       if (lastCash !== null && cash !== lastCash) {
@@ -116,33 +140,32 @@ export function mountTopbar(container, { onSpeedChange, onRequestRestart }) {
       deltaEl.classList.toggle('is-pos', net > 0);
 
       const satVal = Math.round(state.satisfaction.school);
-      const face = getSatFace(satVal);
-      satEl.textContent = `${satVal} ${face.emoji}`;
-      satEl.className = `topbar-sat num ${face.cls}`;
+      const status = getSatStatus(satVal);
+      satNumEl.textContent = String(satVal);
+      satWordEl.textContent = status.label;
+      satWrapEl.className = `kpi-sat-line num ${status.cls}`;
       if (lastSat !== null && satVal !== lastSat) {
-        triggerFlash(satEl, satVal > lastSat ? 'flash-up' : 'flash-down');
+        triggerFlash(satWrapEl, satVal > lastSat ? 'flash-up' : 'flash-down');
       }
       lastSat = satVal;
 
-      const displayDay = state.day + 1;
-      clockEl.textContent = `第 ${displayDay} 天 ${formatClock(clockMinutes)}`;
+      dayLabelEl.textContent = `第 ${state.day + 1} 天`;
+      clockTimeEl.textContent = formatClock(clockMinutes);
 
-      const mod = state.day % 15;
-      const daysToGrant = mod === 0 ? 15 : 15 - mod;
-      grantEl.textContent = `距拨款 ${daysToGrant} 天`;
-
-      for (const btn of speedBtns) {
-        btn.classList.toggle('is-active', Number(btn.dataset.speed) === speed);
+      if (grantEl) {
+        const mod = state.day % 15;
+        const daysToGrant = mod === 0 ? 15 : 15 - mod;
+        grantEl.textContent = `距拨款 ${daysToGrant} 天`;
       }
 
-      acadEl.textContent = state.stats.academics.toFixed(1);
-      supEl.textContent = String(Math.round(state.stats.supervisor));
-      tfatEl.textContent = String(Math.round(state.stats.teacherFatigue ?? 20));
-      churnEl.textContent = String(Math.round(state.churn));
-      shiftBioEl.textContent = `${state.hiddenNeeds.N06 ?? 0}h`;
+      for (const btn of speedBtns) {
+        const active = Number(btn.dataset.speed) === speed;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      }
     },
     closeMenu() {
-      setMenuOpen(false);
+      if (sheet && sheet.isOpen()) sheet.close();
     },
   };
 }

@@ -83,13 +83,15 @@ export function createDanmakuQueue(events = []) {
 
 export function mountDanmaku(container, { events, onJumpTab }) {
   const queue = createDanmakuQueue(events);
-  let collapsed = false;
+  let collapsed = true;
+  let previewItem = queue.list(1)[0] ?? null;
 
-  container.className = 'danmaku-bar';
+  container.className = 'danmaku-bar is-collapsed';
   container.innerHTML = `
     <div class="danmaku-head">
-      <span class="danmaku-head-label">校园墙实时吐槽（点弹幕跳面板）</span>
-      <button type="button" class="danmaku-toggle" data-el="toggleBtn" aria-expanded="true">收起</button>
+      <span class="danmaku-head-label">校园墙</span>
+      <button type="button" class="danmaku-preview" data-el="previewBtn" aria-label="查看最新校园墙吐槽并跳转对应面板"></button>
+      <button type="button" class="danmaku-toggle" data-el="toggleBtn" aria-expanded="false">展开</button>
     </div>
     <div class="danmaku-tracks" data-el="tracks">
       <div class="danmaku-track" data-el="trackA"></div>
@@ -97,12 +99,26 @@ export function mountDanmaku(container, { events, onJumpTab }) {
     </div>
   `;
 
+  const previewBtn = container.querySelector('[data-el="previewBtn"]');
   const toggleBtn = container.querySelector('[data-el="toggleBtn"]');
   const trackA = container.querySelector('[data-el="trackA"]');
   const trackB = container.querySelector('[data-el="trackB"]');
 
+  function syncPreview() {
+    if (!previewItem) {
+      previewBtn.textContent = '暂无新动态';
+      previewBtn.classList.remove('is-urgent');
+      return;
+    }
+    previewBtn.textContent = previewItem.text;
+    previewBtn.classList.toggle('is-urgent', Boolean(previewItem.urgent));
+  }
+
   function renderItems() {
     const items = queue.list(14);
+    previewItem = items[0] ?? null;
+    syncPreview();
+
     const makeChip = (it) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -123,6 +139,12 @@ export function mountDanmaku(container, { events, onJumpTab }) {
       (idx % 2 === 0 ? trackA : trackB).appendChild(makeChip(it));
     });
   }
+
+  previewBtn.addEventListener('click', () => {
+    if (previewItem && onJumpTab) {
+      onJumpTab(previewItem.targetTab, previewItem);
+    }
+  });
 
   toggleBtn.addEventListener('click', () => {
     collapsed = !collapsed;

@@ -1,12 +1,12 @@
 import { CLASS_SUBJECT_SET } from '../engine/formulas.js';
 
 const BUILDINGS = [
-  { id: 'teaching', name: '教学楼', tab: 'timetable', rx: 0.05, ry: 0.09, rw: 0.36, rh: 0.32, roof: '#6F8796' },
-  { id: 'field', name: '操场', tab: 'timetable', rx: 0.45, ry: 0.09, rw: 0.27, rh: 0.33, roof: '#7FA373' },
-  { id: 'dorm', name: '宿舍楼', tab: 'facilities', rx: 0.75, ry: 0.09, rw: 0.20, rh: 0.34, roof: '#C96850' },
-  { id: 'canteen', name: '食堂', tab: 'canteen', rx: 0.06, ry: 0.54, rw: 0.28, rh: 0.31, roof: '#B87B4C' },
-  { id: 'toilet', name: '厕所', tab: 'facilities', rx: 0.42, ry: 0.62, rw: 0.14, rh: 0.18, roof: '#8E8A7E' },
-  { id: 'gate', name: '校门', tab: 'security', rx: 0.66, ry: 0.58, rw: 0.26, rh: 0.26, roof: '#5C584F' },
+  { id: 'teaching', name: '教学楼', tab: 'timetable', rx: 0.05, ry: 0.09, rw: 0.36, rh: 0.34, roof: '#6F8796' },
+  { id: 'field', name: '操场', tab: 'timetable', rx: 0.45, ry: 0.09, rw: 0.27, rh: 0.34, roof: '#7FA373' },
+  { id: 'dorm', name: '宿舍楼', tab: 'facilities', rx: 0.75, ry: 0.09, rw: 0.20, rh: 0.35, roof: '#C96850' },
+  { id: 'canteen', name: '食堂', tab: 'canteen', rx: 0.06, ry: 0.54, rw: 0.28, rh: 0.33, roof: '#B87B4C' },
+  { id: 'toilet', name: '厕所', tab: 'facilities', rx: 0.42, ry: 0.62, rw: 0.14, rh: 0.20, roof: '#8E8A7E' },
+  { id: 'gate', name: '校门', tab: 'security', rx: 0.66, ry: 0.58, rw: 0.26, rh: 0.28, roof: '#5C584F' },
 ];
 
 const BUBBLES = {
@@ -62,7 +62,7 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
   const ctx = canvas.getContext('2d');
   const actors = createActors(20);
   let width = 390;
-  let height = 270;
+  let height = 184;
   let lastHour = -1;
   let bubbleCooldown = 1.2;
   let hoverBuildingId = null;
@@ -72,7 +72,7 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = Math.max(240, Math.floor(rect.width));
-    height = Math.max(180, Math.floor(rect.height));
+    height = Math.max(150, Math.floor(rect.height));
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -134,19 +134,17 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
     ctx.fillRect(x + 3, y + 4, w, h);
 
     if (b.id === 'field') {
-      // Track & grass field
       ctx.fillStyle = '#C9C5B9';
       ctx.fillRect(x, y, w, h);
       ctx.fillStyle = '#7E9F6C';
-      ctx.fillRect(x + 8, y + 8, w - 16, h - 16);
+      ctx.fillRect(x + 7, y + 7, w - 14, h - 14);
       ctx.strokeStyle = '#FAF7F0';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
+      ctx.strokeRect(x + 9, y + 9, w - 18, h - 18);
       ctx.beginPath();
       ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.16, 0, Math.PI * 2);
       ctx.stroke();
     } else if (b.id === 'gate') {
-      // School gate pillars + road
       ctx.fillStyle = '#C9C5B9';
       ctx.fillRect(x, y, w, h);
       ctx.fillStyle = '#E6DFCE';
@@ -157,17 +155,15 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
       ctx.fillStyle = '#B8332A';
       ctx.fillRect(x + w / 2 - 14, y + h - 22, 28, 6);
     } else {
-      // Roof + wall
-      const roofH = Math.max(16, Math.round(h * 0.42));
+      const roofH = Math.max(14, Math.round(h * 0.42));
       ctx.fillStyle = b.roof;
       ctx.fillRect(x, y, w, roofH);
       ctx.fillStyle = '#E6DFCE';
       ctx.fillRect(x, y + roofH, w, h - roofH);
 
-      // Windows (teaching building glows bright yellow during midnight classes)
       const cols = b.id === 'teaching' ? 4 : b.id === 'toilet' ? 1 : 2;
       const winW = Math.max(6, Math.floor((w - 14 - (cols - 1) * 4) / cols));
-      const winH = Math.max(6, Math.floor((h - roofH - 12) * 0.55));
+      const winH = Math.max(5, Math.floor((h - roofH - 12) * 0.52));
       for (let i = 0; i < cols; i++) {
         const wx = x + 7 + i * (winW + 4);
         const wy = y + roofH + 5;
@@ -181,21 +177,18 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
         ctx.fillRect(wx, wy, winW, winH);
       }
 
-      // Tiny stink particles on W1 toilet
       if (b.id === 'toilet' && isToiletW1) {
         const dy = Math.sin(t * 2.5) * 3;
         ctx.fillStyle = '#6E7F4B';
-        ctx.fillRect(x + w / 2 - 6, y - 6 + dy, 3, 5);
-        ctx.fillRect(x + w / 2 + 2, y - 10 - dy, 3, 5);
+        ctx.fillRect(x + w / 2 - 6, y - 5 + dy, 3, 4);
+        ctx.fillRect(x + w / 2 + 2, y - 8 - dy, 3, 4);
       }
     }
 
-    // Crisp ink border
     ctx.strokeStyle = highlighted ? '#B8332A' : '#232320';
     ctx.lineWidth = highlighted ? 2.5 : 1.5;
     ctx.strokeRect(x, y, w, h);
 
-    // Building label plaque
     const labelText = b.id === 'toilet' ? '厕所(小)' : b.name;
     ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
     const tw = ctx.measureText(labelText).width;
@@ -217,16 +210,13 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
     const py = Math.round(a.y * height);
     const step = Math.sin(t * 8 + a.walkPhase) > 0 ? 1 : -1;
 
-    // Shadow
     ctx.fillStyle = 'rgba(35, 35, 32, 0.25)';
     ctx.fillRect(px - 3, py + 4, 6, 2);
 
-    // Legs (2-frame walk)
     ctx.fillStyle = '#232320';
     ctx.fillRect(px - 2, py + 2 + (step > 0 ? 0 : 1), 2, 3);
     ctx.fillRect(px + 1, py + 2 + (step > 0 ? 1 : 0), 2, 3);
 
-    // Torso (blue-white uniform vs grey teacher jacket)
     ctx.fillStyle = a.isTeacher ? '#5C584F' : '#3C6E9C';
     ctx.fillRect(px - 3, py - 4, 6, 6);
     if (!a.isTeacher) {
@@ -234,7 +224,6 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
       ctx.fillRect(px - 2, py - 3, 4, 2);
     }
 
-    // Head
     ctx.fillStyle = '#F2D2B6';
     ctx.fillRect(px - 2, py - 9, 4, 4);
     ctx.fillStyle = '#232320';
@@ -263,14 +252,43 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
     ctx.fillText(a.bubble, bx + 5, by + bh / 2);
   }
 
+  // Exact hit first, then expanded minimum 64x64px logical hit area fallback for small buildings (e.g. toilet)
   function findBuildingAt(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const mx = (clientX - rect.left) / rect.width;
-    const my = (clientY - rect.top) / rect.height;
-    return BUILDINGS.find((b) => mx >= b.rx && mx <= b.rx + b.rw && my >= b.ry && my <= b.ry + b.rh) ?? null;
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const rwScale = rect.width || width;
+    const rhScale = rect.height || height;
+
+    const exact = BUILDINGS.find((b) => {
+      const bx = b.rx * rwScale;
+      const by = b.ry * rhScale;
+      const bw = b.rw * rwScale;
+      const bh = b.rh * rhScale;
+      return px >= bx && px <= bx + bw && py >= by && py <= by + bh;
+    });
+    if (exact) return exact;
+
+    let best = null;
+    let bestDist = Infinity;
+    for (const b of BUILDINGS) {
+      const cx = (b.rx + b.rw * 0.5) * rwScale;
+      const cy = (b.ry + b.rh * 0.5) * rhScale;
+      const halfW = Math.max(32, (b.rw * rwScale) * 0.5);
+      const halfH = Math.max(32, (b.rh * rhScale) * 0.5);
+      if (Math.abs(px - cx) <= halfW && Math.abs(py - cy) <= halfH) {
+        const d = Math.hypot(px - cx, py - cy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = b;
+        }
+      }
+    }
+    return best;
   }
 
   canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
     const b = findBuildingAt(e.clientX, e.clientY);
     hoverBuildingId = b ? b.id : null;
   });
@@ -313,7 +331,6 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
         bubbleCooldown = 2.6;
       }
 
-      // Move actors
       for (const a of actors) {
         const dx = a.tx - a.x;
         const dy = a.ty - a.y;
@@ -328,11 +345,9 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
         }
       }
 
-      // Ground
       ctx.fillStyle = '#8FB37C';
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle grass pixel tufts
       ctx.fillStyle = '#7FA26D';
       for (let gx = 10; gx < width; gx += 28) {
         for (let gy = 14; gy < height; gy += 28) {
@@ -340,44 +355,38 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
         }
       }
 
-      // Concrete central walkway
       ctx.fillStyle = '#C9C5B9';
       ctx.fillRect(0, Math.round(height * 0.46), width, Math.round(height * 0.07));
       ctx.fillRect(Math.round(width * 0.37), Math.round(height * 0.46), Math.round(width * 0.05), Math.round(height * 0.54));
       ctx.fillRect(Math.round(width * 0.72), Math.round(height * 0.46), Math.round(width * 0.05), Math.round(height * 0.14));
 
-      // Draw buildings
       for (const b of BUILDINGS) {
         drawBuilding(b, isNight, isMidnightClass, isToiletW1, nowSec);
       }
 
-      // Draw sorted actors
       const sorted = [...actors].sort((a, b) => a.y - b.y);
       for (const a of sorted) drawActor(a, nowSec);
 
-      // Night overlay
       if (isNight) {
         ctx.fillStyle = isMidnightClass ? 'rgba(30, 40, 59, 0.36)' : 'rgba(30, 40, 59, 0.44)';
         ctx.fillRect(0, 0, width, height);
-        // Re-glow teaching building windows above night veil
         if (isMidnightClass) {
           const tb = BUILDINGS[0];
           const x = Math.round(tb.rx * width);
           const y = Math.round(tb.ry * height);
           const w = Math.round(tb.rw * width);
           const h = Math.round(tb.rh * height);
-          const roofH = Math.max(16, Math.round(h * 0.42));
+          const roofH = Math.max(14, Math.round(h * 0.42));
           ctx.fillStyle = 'rgba(247, 220, 111, 0.85)';
           const cols = 4;
           const winW = Math.max(6, Math.floor((w - 14 - (cols - 1) * 4) / cols));
-          const winH = Math.max(6, Math.floor((h - roofH - 12) * 0.55));
+          const winH = Math.max(5, Math.floor((h - roofH - 12) * 0.52));
           for (let i = 0; i < cols; i++) {
             ctx.fillRect(x + 7 + i * (winW + 4), y + roofH + 5, winW, winH);
           }
         }
       }
 
-      // Bubbles on top
       for (const a of sorted) drawBubble(a);
     },
     destroy() {
