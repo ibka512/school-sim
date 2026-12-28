@@ -48,12 +48,33 @@ function fmtDelta(val, suffix = '', isMoney = false) {
   };
 }
 
+function releaseFocusInside(container, restoreEl = null) {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && container.contains(active)) {
+    active.blur();
+  }
+  if (
+    restoreEl instanceof HTMLElement &&
+    restoreEl.isConnected &&
+    !container.contains(restoreEl) &&
+    !restoreEl.closest('[inert]')
+  ) {
+    try {
+      restoreEl.focus({ preventScroll: true });
+    } catch {
+      // Ignore focus restoration errors on detached/hidden controls
+    }
+  }
+}
+
 export function mountBottomSheet(rootEl) {
   let openState = false;
   let dismissible = true;
   let closeCallback = null;
+  let lastTriggerEl = null;
 
   rootEl.className = 'sheet-backdrop';
+  rootEl.inert = true;
   rootEl.setAttribute('aria-hidden', 'true');
   rootEl.innerHTML = `
     <div class="bottom-sheet" role="dialog" aria-modal="true" data-el="sheetDialog">
@@ -78,8 +99,17 @@ export function mountBottomSheet(rootEl) {
   const bodyEl = rootEl.querySelector('[data-el="sheetBody"]');
 
   function syncOpen() {
-    rootEl.classList.toggle('is-open', openState);
-    rootEl.setAttribute('aria-hidden', String(!openState));
+    if (!openState) {
+      releaseFocusInside(rootEl, lastTriggerEl);
+      lastTriggerEl = null;
+      rootEl.inert = true;
+      rootEl.classList.remove('is-open');
+      rootEl.setAttribute('aria-hidden', 'true');
+    } else {
+      rootEl.inert = false;
+      rootEl.classList.add('is-open');
+      rootEl.setAttribute('aria-hidden', 'false');
+    }
   }
 
   function close() {
@@ -116,6 +146,9 @@ export function mountBottomSheet(rootEl) {
       closeBtn.hidden = !dismissible;
       bodyEl.innerHTML = bodyHtml;
       bodyEl.scrollTop = 0;
+      if (!openState && document.activeElement instanceof HTMLElement && !rootEl.contains(document.activeElement)) {
+        lastTriggerEl = document.activeElement;
+      }
       openState = true;
       syncOpen();
       if (typeof onMount === 'function') {
@@ -132,8 +165,10 @@ export function mountBottomSheet(rootEl) {
 export function mountModals(backdrop, { onQueueChange, onDismissEvent, onConfirmRestart }) {
   const queue = createModalQueue();
   let mode = null; // 'event' | 'restart' | null
+  let lastTriggerEl = null;
 
   backdrop.className = 'modal-backdrop';
+  backdrop.inert = true;
   backdrop.setAttribute('aria-hidden', 'true');
   backdrop.innerHTML = `
     <div class="bottom-sheet doc-sheet doc-modal" role="dialog" aria-modal="true" data-el="dialog">
@@ -148,8 +183,17 @@ export function mountModals(backdrop, { onQueueChange, onDismissEvent, onConfirm
 
   function syncVisibility() {
     const open = mode !== null;
-    backdrop.classList.toggle('is-open', open);
-    backdrop.setAttribute('aria-hidden', String(!open));
+    if (!open) {
+      releaseFocusInside(backdrop, lastTriggerEl);
+      lastTriggerEl = null;
+      backdrop.inert = true;
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    } else {
+      backdrop.inert = false;
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
     if (onQueueChange) onQueueChange(open, queue.size());
   }
 
@@ -247,6 +291,9 @@ export function mountModals(backdrop, { onQueueChange, onDismissEvent, onConfirm
     enqueueEvent(ev) {
       queue.enqueue(ev);
       if (mode === null) {
+        if (document.activeElement instanceof HTMLElement && !backdrop.contains(document.activeElement)) {
+          lastTriggerEl = document.activeElement;
+        }
         mode = 'event';
         renderEventModal(queue.peek());
         syncVisibility();
@@ -255,6 +302,9 @@ export function mountModals(backdrop, { onQueueChange, onDismissEvent, onConfirm
       }
     },
     openRestartConfirm() {
+      if (mode === null && document.activeElement instanceof HTMLElement && !backdrop.contains(document.activeElement)) {
+        lastTriggerEl = document.activeElement;
+      }
       mode = 'restart';
       renderRestartModal();
       syncVisibility();

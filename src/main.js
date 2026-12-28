@@ -3,30 +3,31 @@ import { applyAction, stepDay } from './engine/sim.js';
 import { analyzeDayTimetable, calcNightShiftExtraCost } from './engine/formulas.js';
 import { getT2Events, triggerEventById } from './engine/events.js';
 import { mountTopbar } from './ui/topbar.js';
-import { mountTimetable } from './ui/timetable.js';
+import { mountScheduleGrid } from './ui/schedule-grid.js';
+import { cardsFromTimetable, cardsToTimetable } from './ui/schedule-grid-model.js';
 import { mountDanmaku } from './ui/danmaku.js';
 import { mountModals, mountBottomSheet } from './ui/modals.js';
 import { mountCampusCanvas } from './map/campus-canvas.js';
 
 const SAVE_KEY = 'school-sim-web:autosave:v1';
+const CARDS_SAVE_KEY = 'school-sim-web:cards:v1';
 const SPEED_SECONDS_PER_DAY = { 0: Infinity, 1: 60, 2: 30, 4: 15 };
-const TAB_IDS = ['timetable', 'facilities', 'canteen', 'security', 'docs'];
 
-const PLACEHOLDER_META = {
+const STAGE_SHEETS = {
   facilities: {
+    title: '厕所宿舍 · 下阶段开放（T3）',
     phase: 'T3 开放',
-    title: '厕所与宿舍拆建',
-    body: '后续开放 2.5 倍建筑特写抽屉、冲水箱/隔板/洗手池与宿舍隔墙单件拆卖（含残值变现与缺失部件 100% 原价补建）。',
+    body: '计划开放 2.5 倍建筑特写抽屉、冲水箱/隔板/洗手池与宿舍隔墙单件拆卖（含残值变现与缺失基础件 100% 原价补建）。当前仍按初始档位运行。',
   },
   canteen: {
+    title: '食堂菜单 · 下阶段开放（T4）',
     phase: 'T4 开放',
-    title: '食堂原料配方盘',
-    body: '后续开放馒头、米饭、咸菜、大锅素菜、炸鸡腿、纯冰块、奶茶、维生素片配方组合与 ¥600 差额账本结算。',
+    body: '计划开放馒头、米饭、咸菜、大锅素菜、炸鸡腿、纯冰块、奶茶、维生素片配方组合与 ¥600 差额账本结算。当前保持默认基础配方运行。',
   },
   security: {
+    title: '手机与安检 · 下阶段开放（T5）',
     phase: 'T5 开放',
-    title: '手机管控与安检门',
-    body: '后续开放 P0/P2/P4 三档手机政策与两步门洞锚点部署 SEC1 金属安检门及课间排队拥堵模拟。',
+    body: '计划开放 P0/P2/P4 三档手机政策与两步门洞锚点部署 SEC1 金属安检门及课间排队拥堵模拟。当前保持现有政策运行。',
   },
 };
 
@@ -44,9 +45,29 @@ function loadState() {
   }
 }
 
+function loadCards(fallbackTimetable) {
+  try {
+    const raw = window.localStorage.getItem(CARDS_SAVE_KEY);
+    if (!raw) return cardsFromTimetable(fallbackTimetable);
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return cardsFromTimetable(fallbackTimetable);
+    return parsed;
+  } catch {
+    return cardsFromTimetable(fallbackTimetable);
+  }
+}
+
 function saveState(st) {
   try {
     window.localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+  } catch {
+    // Ignore storage quota or private mode failures.
+  }
+}
+
+function saveCards(cards) {
+  try {
+    window.localStorage.setItem(CARDS_SAVE_KEY, JSON.stringify(cards));
   } catch {
     // Ignore storage quota or private mode failures.
   }
@@ -96,30 +117,36 @@ function estimateDailyNet(state) {
   return income - expense;
 }
 
-function fmtHourShort(h) {
-  const norm = ((Math.round(h) % 24) + 24) % 24;
-  return `${String(norm).padStart(2, '0')}:00`;
-}
-
 function bootstrap() {
   let state = loadState();
+  let scheduleCards = loadCards(state.timetable);
   let clockMinutes = 390; // 06:30
   let speed = 1;
   let speedBeforeModal = null;
-  let activeTab = 'timetable';
-  let timetableView = null;
+  let hintTimer = null;
 
   const topbarEl = document.getElementById('topbar');
   const speedBarEl = document.getElementById('speed-bar');
   const canvasEl = document.getElementById('campus-canvas');
+  const campusHintEl = document.getElementById('campus-hint');
   const danmakuEl = document.getElementById('danmaku');
   const panelEl = document.getElementById('panel-content');
   const sheetRootEl = document.getElementById('sheet-root');
   const modalRootEl = document.getElementById('modal-root');
-  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+  const shellEl = document.getElementById('app-shell');
+  let screen = shellEl?.dataset.screen === 'timetable' ? 'timetable' : 'campus';
 
   const t2Events = getT2Events();
   const sheet = mountBottomSheet(sheetRootEl);
+
+  function flashCampusHint(text) {
+    if (!campusHintEl) return;
+    campusHintEl.textContent = text;
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => {
+      campusHintEl.textContent = '点击建筑直达操作';
+    }, 2200);
+  }
 
   const modals = mountModals(modalRootEl, {
     onQueueChange(isOpen) {
@@ -139,290 +166,92 @@ function bootstrap() {
     onDismissEvent(ev) {
       state = applyAction(state, { type: 'DISMISS_PENDING_EVENT', eventId: ev.id });
       saveState(state);
-      if (activeTab === 'docs') renderPanel();
+      syncTopbar();
     },
     onConfirmRestart() {
       try {
         window.localStorage.removeItem(SAVE_KEY);
+        window.localStorage.removeItem(CARDS_SAVE_KEY);
       } catch {
         // Ignore storage errors.
       }
       state = createInitialState(42);
+      scheduleCards = cardsFromTimetable(state.timetable);
       clockMinutes = 390;
       speed = 1;
       speedBeforeModal = null;
       saveState(state);
-      renderPanel();
+      saveCards(scheduleCards);
+      scheduleGrid.refresh();
       syncTopbar();
+      flashCampusHint('已重开第 1 天 · 作息表已重置');
     },
   });
 
-  const topbar = mountTopbar(topbarEl, {
-    speedContainer: speedBarEl,
-    sheet,
-    onSpeedChange(nextSpeed) {
-      if (modals.isOpen()) {
-        speedBeforeModal = nextSpeed;
-      } else {
-        speed = nextSpeed;
-      }
-      syncTopbar();
-    },
-    onRequestRestart() {
-      modals.openRestartConfirm();
-    },
-  });
-
-  const danmaku = mountDanmaku(danmakuEl, {
-    events: t2Events,
-    onJumpTab(tabId) {
-      switchTab(tabId);
-    },
-  });
-
-  function syncTopbar() {
-    topbar.update({
-      state,
-      clockMinutes,
-      speed,
-      dailyNetEstimate: estimateDailyNet(state),
-    });
-  }
-
-  function handleAction(action) {
-    state = applyAction(state, action);
-    saveState(state);
-    if (timetableView && activeTab === 'timetable') {
-      timetableView.refresh();
-    }
-    syncTopbar();
-  }
-
-  function handleBatchActions(actions) {
-    if (!Array.isArray(actions) || actions.length === 0) return;
-    let next = state;
-    for (const action of actions) {
-      next = applyAction(next, action);
-    }
-    state = next;
-    saveState(state);
-    if (timetableView && activeTab === 'timetable') {
-      timetableView.refresh();
-    }
-    syncTopbar();
-  }
-
-  function ensureTimetableView() {
-    if (activeTab !== 'timetable') {
-      switchTab('timetable');
-    }
-    return timetableView;
-  }
-
-  function openBuildingSheet(building) {
-    const dayIdx = state.day % 7;
-    const daySlots = state.timetable[dayIdx] ?? Array(24).fill('empty');
-    const stats = analyzeDayTimetable(daySlots);
-
-    if (building.id === 'teaching') {
-      sheet.open({
-        title: '教学楼 · 快捷排课',
-        subtitle: `当前第 ${state.day + 1} 天 · 数学 ${stats.mathCount} 节 · 总课时 ${stats.totalClasses} 节`,
-        bodyHtml: `
-          <div class="detail-grid num">
-            <div class="detail-row"><span>师资档位</span><strong>${getPolicy(state.modules.curriculum)?.name ?? state.modules.curriculum}</strong></div>
-            <div class="detail-row"><span>凌晨夜班</span><strong>${stats.midnightClassCount} 节</strong></div>
-          </div>
-          <div class="sheet-action-stack">
-            <button type="button" class="btn-seal sheet-primary-btn" data-act="morning">一键排上午 06–12</button>
-            <button type="button" class="btn-plain sheet-cancel-btn" data-act="evening">一键排晚间 18–24</button>
-            <button type="button" class="sheet-ghost-btn" data-act="goto">进入完整课表</button>
-          </div>
-        `,
-        dismissible: true,
-        onMount(bodyEl, { close }) {
-          bodyEl.querySelector('[data-act="morning"]').addEventListener('click', () => {
-            close();
-            const tv = ensureTimetableView();
-            if (tv) tv.openBlockSheet('morning');
-          });
-          bodyEl.querySelector('[data-act="evening"]').addEventListener('click', () => {
-            close();
-            const tv = ensureTimetableView();
-            if (tv) tv.openBlockSheet('evening');
-          });
-          bodyEl.querySelector('[data-act="goto"]').addEventListener('click', () => {
-            close();
-            switchTab('timetable');
-          });
-        },
-      });
-      return;
-    }
-
-    if (building.id === 'field') {
-      const peCount = daySlots.filter((s) => s === 'pe').length;
-      const emptyCount = daySlots.filter((s) => s === 'empty').length;
-      sheet.open({
-        title: '操场 · 活动与作息',
-        subtitle: `今日体育 ${peCount} 节 · 自由空档 ${emptyCount} 小时`,
-        bodyHtml: `
-          <div class="sheet-action-stack">
-            <button type="button" class="btn-seal sheet-primary-btn" data-act="afternoon">一键排下午 12–18</button>
-            <button type="button" class="btn-plain sheet-cancel-btn" data-act="routine">打开作息设置</button>
-            <button type="button" class="sheet-ghost-btn" data-act="goto">进入课表作息</button>
-          </div>
-        `,
-        dismissible: true,
-        onMount(bodyEl, { close }) {
-          bodyEl.querySelector('[data-act="afternoon"]').addEventListener('click', () => {
-            close();
-            const tv = ensureTimetableView();
-            if (tv) tv.openBlockSheet('afternoon');
-          });
-          bodyEl.querySelector('[data-act="routine"]').addEventListener('click', () => {
-            close();
-            const tv = ensureTimetableView();
-            if (tv) tv.openRoutineSheet();
-          });
-          bodyEl.querySelector('[data-act="goto"]').addEventListener('click', () => {
-            close();
-            switchTab('timetable');
-          });
-        },
-      });
-      return;
-    }
-
-    if (building.id === 'dorm') {
-      const dormPolicy = getPolicy(state.modules.dormitory);
-      sheet.open({
-        title: '宿舍楼 · 作息与设施',
-        subtitle: `当前档位：${dormPolicy?.name ?? state.modules.dormitory}`,
-        bodyHtml: `
-          <div class="detail-grid num">
-            <div class="detail-row"><span>起床时刻</span><strong>${fmtHourShort(state.routine?.wakeHour ?? 6)}</strong></div>
-            <div class="detail-row"><span>熄灯时刻</span><strong>${fmtHourShort(state.routine?.lightsOutHour ?? 22)}</strong></div>
-            <div class="detail-row"><span>午休时长</span><strong>${state.routine?.napHours ?? 1} 小时</strong></div>
-          </div>
-          <div class="sheet-action-stack">
-            <button type="button" class="btn-seal sheet-primary-btn" data-act="routine">调整作息时间</button>
-            <button type="button" class="btn-plain sheet-cancel-btn" data-act="facilities">查看厕所宿舍（T3 开放）</button>
-          </div>
-        `,
-        dismissible: true,
-        onMount(bodyEl, { close }) {
-          bodyEl.querySelector('[data-act="routine"]').addEventListener('click', () => {
-            close();
-            const tv = ensureTimetableView();
-            if (tv) tv.openRoutineSheet();
-          });
-          bodyEl.querySelector('[data-act="facilities"]').addEventListener('click', () => {
-            close();
-            switchTab('facilities');
-          });
-        },
-      });
-      return;
-    }
-
-    const meta = PLACEHOLDER_META[building.tab] ?? PLACEHOLDER_META.facilities;
-    const statusLine =
-      building.id === 'toilet'
-        ? `当前厕所：${getPolicy(state.modules.toilet)?.name ?? state.modules.toilet}`
-        : building.id === 'gate'
-          ? `当前手机管控：${getPolicy(state.policies.phone)?.name ?? state.policies.phone}`
-          : '当前食堂：默认基础配方';
-
+  function openDocsArchiveSheet() {
+    const history = [...(state.triggeredEvents ?? [])].reverse();
     sheet.open({
-      title: `${building.name} · ${meta.phase}`,
-      subtitle: statusLine,
+      title: '红头公文留档',
+      subtitle: '县一中联考揭榜与视察将在 T6–T7 开放',
       bodyHtml: `
-        <p class="sheet-copy-lead">${meta.body}</p>
-        <div class="sheet-action-stack">
-          <button type="button" class="btn-seal sheet-primary-btn" data-act="tab">前往「${meta.title}」</button>
-          <button type="button" class="btn-plain sheet-cancel-btn" data-act="back">返回课表</button>
+        <div class="doc-list">
+          ${
+            history.length === 0
+              ? `<div class="doc-empty">暂无已触发的红头公文记录。推进几天或把卡片拖入凌晨 00–06 / 全天排数学可触发突发事项。</div>`
+              : history
+                  .map(
+                    (ev, idx) => `
+                  <button type="button" class="doc-entry" data-doc-idx="${idx}">
+                    <div class="doc-entry-top">
+                      <span class="doc-entry-title">${ev.id} · ${ev.name}</span>
+                      <span class="doc-entry-day num">第 ${Math.max(1, ev.day)} 天</span>
+                    </div>
+                    <div class="doc-entry-meta num">资金 ${ev.effects.cash} · 满意度 ${ev.effects.satisfaction} · ${ev.category}</div>
+                  </button>
+                `
+                  )
+                  .join('')
+          }
         </div>
       `,
       dismissible: true,
-      onMount(bodyEl, { close }) {
-        bodyEl.querySelector('[data-act="tab"]').addEventListener('click', () => {
-          close();
-          switchTab(building.tab);
-        });
-        bodyEl.querySelector('[data-act="back"]').addEventListener('click', () => {
-          close();
-          switchTab('timetable');
+      onMount(bodyEl) {
+        bodyEl.querySelectorAll('[data-doc-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ev = history[Number(btn.dataset.docIdx)];
+            if (!ev) return;
+            sheet.open({
+              title: `${ev.id} · ${ev.name}`,
+              subtitle: `第 ${Math.max(1, ev.day)} 天 · ${ev.category} · 已归档`,
+              bodyHtml: `
+                <p class="sheet-copy-lead">${ev.sampleCopy ?? ''}</p>
+                <div class="detail-grid num">
+                  <div class="detail-row"><span>资金变动</span><strong>${ev.effects.cash}</strong></div>
+                  <div class="detail-row"><span>满意度变动</span><strong>${ev.effects.satisfaction}</strong></div>
+                  <div class="detail-row"><span>学业变动</span><strong>${ev.effects.academics}</strong></div>
+                  <div class="detail-row"><span>上级评价</span><strong>${ev.effects.supervisor}</strong></div>
+                </div>
+                <div class="sheet-action-stack">
+                  <button type="button" class="btn-plain sheet-cancel-btn" data-act="backDocs">返回公文留档</button>
+                </div>
+              `,
+              dismissible: true,
+              onMount(innerEl) {
+                innerEl.querySelector('[data-act="backDocs"]').addEventListener('click', () => {
+                  openDocsArchiveSheet();
+                });
+              },
+            });
+          });
         });
       },
     });
   }
 
-  const campus = mountCampusCanvas(canvasEl, {
-    getState: () => state,
-    getClockMinutes: () => clockMinutes,
-    onBuildingClick(building) {
-      openBuildingSheet(building);
-    },
-  });
-
-  function renderDocsPanel() {
-    const history = [...(state.triggeredEvents ?? [])].reverse();
-    panelEl.innerHTML = `
-      <div class="doc-list">
-        <div class="placeholder-panel">
-          <div class="placeholder-head">
-            <h2>县一中联考揭榜与视察</h2>
-            <span class="placeholder-phase">T6–T7 开放</span>
-          </div>
-          <p>月度双校四柱揭榜、救火公文与被动突击视察成绩单将在后续阶段开放。以下为已签发的红头公文留档：</p>
-        </div>
-        ${
-          history.length === 0
-            ? `<div class="doc-empty">暂无已触发的红头公文记录。推进几天或调整课表为凌晨/全数学可触发突发事项。</div>`
-            : history
-                .map(
-                  (ev, idx) => `
-                <button type="button" class="doc-entry" data-doc-idx="${idx}">
-                  <div class="doc-entry-top">
-                    <span class="doc-entry-title">${ev.id} · ${ev.name}</span>
-                    <span class="doc-entry-day num">第 ${Math.max(1, ev.day)} 天</span>
-                  </div>
-                  <div class="doc-entry-meta num">资金 ${ev.effects.cash} · 满意度 ${ev.effects.satisfaction} · ${ev.category}</div>
-                </button>
-              `
-                )
-                .join('')
-        }
-      </div>
-    `;
-
-    panelEl.querySelectorAll('[data-doc-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const ev = history[Number(btn.dataset.docIdx)];
-        if (!ev) return;
-        sheet.open({
-          title: `${ev.id} · ${ev.name}`,
-          subtitle: `第 ${Math.max(1, ev.day)} 天 · ${ev.category} · 已归档`,
-          bodyHtml: `
-            <p class="sheet-copy-lead">${ev.sampleCopy ?? ''}</p>
-            <div class="detail-grid num">
-              <div class="detail-row"><span>资金变动</span><strong>${ev.effects.cash}</strong></div>
-              <div class="detail-row"><span>满意度变动</span><strong>${ev.effects.satisfaction}</strong></div>
-              <div class="detail-row"><span>学业变动</span><strong>${ev.effects.academics}</strong></div>
-              <div class="detail-row"><span>上级评价</span><strong>${ev.effects.supervisor}</strong></div>
-            </div>
-          `,
-          dismissible: true,
-        });
-      });
-    });
-  }
-
-  function renderPlaceholderPanel(tabId) {
-    const info = PLACEHOLDER_META[tabId] ?? PLACEHOLDER_META.facilities;
+  function openStageSheet(stageKey) {
+    const info = STAGE_SHEETS[stageKey] ?? STAGE_SHEETS.facilities;
     let statusRows = '';
-    if (tabId === 'facilities') {
+    if (stageKey === 'facilities') {
       statusRows = `
         <div class="detail-grid">
           <div class="detail-row"><span>当前厕所</span><strong>${getPolicy(state.modules.toilet)?.name ?? state.modules.toilet}</strong></div>
@@ -430,7 +259,7 @@ function bootstrap() {
           <div class="detail-row"><span>清洁制度</span><strong>${getPolicy(state.policies.toiletClean)?.name ?? state.policies.toiletClean}</strong></div>
         </div>
       `;
-    } else if (tabId === 'canteen') {
+    } else if (stageKey === 'canteen') {
       statusRows = `
         <div class="detail-grid">
           <div class="detail-row"><span>当前食堂</span><strong>默认基础配方</strong></div>
@@ -446,59 +275,158 @@ function bootstrap() {
       `;
     }
 
-    panelEl.innerHTML = `
-      <div class="placeholder-panel">
-        <div class="placeholder-head">
-          <h2>${info.title}</h2>
-          <span class="placeholder-phase">${info.phase}</span>
-        </div>
-        <p>${info.body}</p>
+    sheet.open({
+      title: info.title,
+      subtitle: '建筑直达 · 本功能留待下阶段开放',
+      bodyHtml: `
+        <p class="sheet-copy-lead">${info.body}</p>
         ${statusRows}
-        <button type="button" class="btn-plain placeholder-back-btn" data-act="backTimetable">返回课表排课</button>
-      </div>
-    `;
-
-    panelEl.querySelector('[data-act="backTimetable"]').addEventListener('click', () => {
-      switchTab('timetable');
+        <div class="sheet-action-stack">
+          <button type="button" class="btn-seal sheet-primary-btn" data-act="closeStage">知道了，返回校园</button>
+        </div>
+      `,
+      dismissible: true,
+      onMount(bodyEl, { close }) {
+        bodyEl.querySelector('[data-act="closeStage"]').addEventListener('click', () => {
+          close();
+        });
+      },
     });
   }
 
-  function renderPanel() {
-    if (timetableView) {
-      timetableView.destroy();
-      timetableView = null;
-    }
-    panelEl.scrollTop = 0;
+  function handleCardsChange(nextCards, { addChurn = false } = {}) {
+    scheduleCards = nextCards;
+    saveCards(scheduleCards);
 
-    if (activeTab === 'timetable') {
-      timetableView = mountTimetable(panelEl, {
-        getState: () => state,
-        onAction: handleAction,
-        onBatchActions: handleBatchActions,
-        sheet,
-      });
-    } else if (activeTab === 'docs') {
-      renderDocsPanel();
-    } else {
-      renderPlaceholderPanel(activeTab);
+    const mapped = cardsToTimetable(nextCards);
+    let nextState = state;
+    let changed = false;
+    for (let d = 0; d < 7; d++) {
+      for (let h = 0; h < 24; h++) {
+        if (nextState.timetable[d][h] !== mapped[d][h]) {
+          nextState = applyAction(nextState, {
+            type: 'SET_TIMETABLE_CELL',
+            day: d,
+            hour: h,
+            subject: mapped[d][h],
+            addChurn: false,
+          });
+          changed = true;
+        }
+      }
     }
+    if (changed && addChurn) {
+      nextState.churn += 2;
+    }
+    state = nextState;
+    saveState(state);
+    scheduleGrid.refresh();
+    syncTopbar();
   }
 
-  function switchTab(tabId) {
-    const resolved = TAB_IDS.includes(tabId) ? tabId : 'timetable';
-    activeTab = resolved;
-    for (const btn of tabBtns) {
-      const active = btn.dataset.tab === resolved;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', String(active));
-    }
-    renderPanel();
+  function syncCardsFromStateTimetable() {
+    scheduleCards = cardsFromTimetable(state.timetable);
+    saveCards(scheduleCards);
+    scheduleGrid.refresh();
   }
 
-  for (const btn of tabBtns) {
-    btn.addEventListener('click', () => {
-      switchTab(btn.dataset.tab);
+  const topbar = mountTopbar(topbarEl, {
+    speedContainer: speedBarEl,
+    sheet,
+    onSpeedChange(nextSpeed) {
+      if (modals.isOpen()) {
+        speedBeforeModal = nextSpeed;
+      } else {
+        speed = nextSpeed;
+      }
+      syncTopbar();
+    },
+    onRequestRestart() {
+      modals.openRestartConfirm();
+    },
+    onOpenDocs() {
+      openDocsArchiveSheet();
+    },
+  });
+
+  const scheduleGrid = mountScheduleGrid(panelEl, {
+    getState: () => state,
+    getCards: () => scheduleCards,
+    onCardsChange: handleCardsChange,
+    sheet,
+    onBackToCampus() {
+      setScreen('campus');
+    },
+  });
+
+  const danmaku = mountDanmaku(danmakuEl, {
+    events: t2Events,
+    onJumpTab(target) {
+      if (target === 'docs') {
+        openDocsArchiveSheet();
+      } else if (target === 'facilities' || target === 'canteen' || target === 'security') {
+        openStageSheet(target);
+      } else {
+        setScreen('timetable');
+      }
+    },
+  });
+
+  function syncTopbar() {
+    topbar.update({
+      state,
+      clockMinutes,
+      speed,
+      dailyNetEstimate: estimateDailyNet(state),
     });
+  }
+
+  function openBuildingSheet(building) {
+    if (building.id === 'teaching') {
+      setScreen('timetable');
+      return;
+    }
+    if (building.id === 'field') {
+      setScreen('timetable');
+      return;
+    }
+    if (building.id === 'toilet' || building.id === 'dorm') {
+      openStageSheet('facilities');
+      return;
+    }
+    if (building.id === 'canteen') {
+      openStageSheet('canteen');
+      return;
+    }
+    if (building.id === 'gate') {
+      openStageSheet('security');
+    }
+  }
+
+  const campus = mountCampusCanvas(canvasEl, {
+    getState: () => state,
+    getClockMinutes: () => clockMinutes,
+    onBuildingClick(building) {
+      openBuildingSheet(building);
+    },
+  });
+
+  // Two full-screen views:
+  // - campus: pixel campus map fills the space (buildings are the entry points)
+  // - timetable: timetable editor fills the space, campus map is hidden
+  function setScreen(next, { pulse = true } = {}) {
+    const target = next === 'timetable' ? 'timetable' : 'campus';
+    if (sheet.isOpen()) sheet.close();
+    const changed = screen !== target;
+    screen = target;
+    if (shellEl) shellEl.dataset.screen = target;
+    if (target === 'timetable') {
+      scheduleGrid.onShow();
+      if (pulse && changed) scheduleGrid.pulseFocus();
+    } else if (changed) {
+      campus.resize();
+    }
+    return screen;
   }
 
   function enqueueNewEvents(beforeCount) {
@@ -514,8 +442,7 @@ function bootstrap() {
     state = stepDay(state, { enableEvents: true });
     saveState(state);
     enqueueNewEvents(prevPendingLen);
-    if (activeTab === 'docs') renderPanel();
-    if (timetableView && activeTab === 'timetable') timetableView.refresh();
+    scheduleGrid.refresh();
     syncTopbar();
   }
 
@@ -526,7 +453,6 @@ function bootstrap() {
     }
   }
 
-  renderPanel();
   syncTopbar();
 
   let lastTs = performance.now();
@@ -544,18 +470,21 @@ function bootstrap() {
       syncTopbar();
     }
 
-    campus.render(dtSec, ts / 1000);
+    if (screen === 'campus') campus.render(dtSec, ts / 1000);
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 
-  // Automation debug API (retained verbatim from T2, not shown in UI)
+  // Automation debug API (retained + extended for XY schedule grid)
   window.__game = {
     getState() {
       return structuredClone(state);
     },
     setCell(day, hour, subject) {
-      handleAction({ type: 'SET_TIMETABLE_CELL', day, hour, subject });
+      state = applyAction(state, { type: 'SET_TIMETABLE_CELL', day, hour, subject });
+      saveState(state);
+      syncCardsFromStateTimetable();
+      syncTopbar();
       return state.timetable[day][hour];
     },
     setSpeed(n) {
@@ -581,7 +510,6 @@ function bootstrap() {
         danmaku.pushUrgent(result.record);
         modals.enqueueEvent(result.record);
       }
-      if (activeTab === 'docs') renderPanel();
       syncTopbar();
       return result.triggered;
     },
@@ -599,14 +527,37 @@ function bootstrap() {
         公文: 'docs',
         docs: 'docs',
       };
-      switchTab(alias[name] ?? name);
-      return activeTab;
+      const resolved = alias[name] ?? 'timetable';
+      if (resolved === 'docs') {
+        openDocsArchiveSheet();
+      } else if (resolved === 'facilities' || resolved === 'canteen' || resolved === 'security') {
+        openStageSheet(resolved);
+      } else {
+        setScreen('timetable');
+      }
+      return resolved;
     },
     getModalText() {
       return modals.getText();
     },
     getDanmaku() {
       return danmaku.getItems();
+    },
+    getScheduleCards() {
+      return structuredClone(scheduleCards);
+    },
+    setGridViewMode(mode, day) {
+      scheduleGrid.setViewMode(mode, day);
+      return scheduleGrid.getViewInfo();
+    },
+    getGridInfo() {
+      return scheduleGrid.getViewInfo();
+    },
+    getScreen() {
+      return screen;
+    },
+    setScreen(name) {
+      return setScreen(name, { pulse: false });
     },
   };
 }

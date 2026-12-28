@@ -209,12 +209,15 @@ test('static asset & ES module import check: zero missing files or empty deliver
     'src/main.js',
     'src/ui/topbar.js',
     'src/ui/timetable.js',
+    'src/ui/schedule-grid-model.js',
+    'src/ui/schedule-grid.js',
     'src/ui/modals.js',
     'src/ui/danmaku.js',
     'src/ui/layout.css',
     'src/map/campus-canvas.js',
     'src/engine/events.js',
     'tests/ui-smoke.test.js',
+    'tests/schedule-grid.test.js',
   ];
 
   for (const rel of requiredFiles) {
@@ -236,6 +239,8 @@ test('static asset & ES module import check: zero missing files or empty deliver
     'src/main.js',
     'src/ui/topbar.js',
     'src/ui/timetable.js',
+    'src/ui/schedule-grid-model.js',
+    'src/ui/schedule-grid.js',
     'src/ui/modals.js',
     'src/ui/danmaku.js',
     'src/map/campus-canvas.js',
@@ -255,4 +260,33 @@ test('static asset & ES module import check: zero missing files or empty deliver
       assert.ok(fs.existsSync(target), `broken import in ${rel}: ${spec}`);
     }
   }
+});
+
+test('campus map and timetable editor are separate full-height screens', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.ok(/id="app-shell"[^>]*data-screen="campus"/.test(html), 'app shell should start on campus screen');
+
+  const css = fs.readFileSync(path.join(ROOT, 'src/ui/layout.css'), 'utf8');
+  assert.ok(/\.phone-shell\[data-screen="timetable"\]\s+\.campus-stage\s*\{\s*display:\s*none;/.test(css), 'timetable screen must hide the campus map');
+  assert.ok(/\.phone-shell\[data-screen="campus"\]\s+\.planner-dock\s*\{\s*display:\s*none;/.test(css), 'campus screen must hide the timetable editor');
+
+  const gridSrc = fs.readFileSync(path.join(ROOT, 'src/ui/schedule-grid.js'), 'utf8');
+  assert.ok(gridSrc.includes('data-act="backCampus"'), 'timetable toolbar needs a back-to-campus button');
+  assert.ok(gridSrc.includes('onBackToCampus'), 'timetable editor must accept the back-to-campus callback');
+  assert.ok(gridSrc.includes('onShow()'), 'timetable editor must re-measure when shown');
+
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'src/main.js'), 'utf8');
+  assert.ok(mainSrc.includes("setScreen('timetable')"), 'building taps should enter the timetable screen');
+  assert.ok(mainSrc.includes("setScreen('campus')"), 'back button should return to the campus screen');
+});
+
+test('resize handle does not protrude below card and modals release focus before aria-hidden', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'src/ui/layout.css'), 'utf8');
+  const handleAfterMatch = css.match(/\.xy-resize-handle::after\s*\{([^}]*)\}/);
+  assert.ok(handleAfterMatch, 'expected .xy-resize-handle::after rule');
+  assert.ok(!/bottom\s*:\s*-/.test(handleAfterMatch[1]), 'resize handle ::after must not use negative bottom offset');
+
+  const modalsSrc = fs.readFileSync(path.join(ROOT, 'src/ui/modals.js'), 'utf8');
+  assert.ok(modalsSrc.includes('inert'), 'modals should toggle inert when hidden');
+  assert.ok(modalsSrc.includes('.blur()'), 'modals should blur focused descendants before setting aria-hidden');
 });

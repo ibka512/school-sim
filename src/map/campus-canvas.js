@@ -392,6 +392,9 @@ export function mountCampusCanvas(canvas, { getState, getClockMinutes, onBuildin
     destroy() {
       window.removeEventListener('resize', resize);
     },
+    resize() {
+      resize();
+    },
     getBuildingCenters() {
       return BUILDINGS.map((b) => ({ id: b.id, ...getBuildingCenter(b, width, height) }));
     },

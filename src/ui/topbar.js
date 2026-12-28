@@ -23,7 +23,7 @@ function triggerFlash(el, cls) {
   el.classList.add(cls);
 }
 
-export function mountTopbar(container, { speedContainer, sheet, onSpeedChange, onRequestRestart }) {
+export function mountTopbar(container, { speedContainer, sheet, onSpeedChange, onRequestRestart, onOpenDocs }) {
   container.innerHTML = `
     <div class="topbar-slim">
       <div class="seal-brand" aria-label="县第二中学">二中</div>
@@ -83,6 +83,9 @@ export function mountTopbar(container, { speedContainer, sheet, onSpeedChange, o
     const net = Math.round(dailyNetEstimate);
     const satVal = Math.round(state.satisfaction.school);
 
+    const docsCount = Array.isArray(state.triggeredEvents) ? state.triggeredEvents.length : 0;
+    const pendingCount = Array.isArray(state.pendingEvents) ? state.pendingEvents.length : 0;
+
     const bodyHtml = `
       <div class="detail-grid num">
         <div class="detail-row"><span>当前时刻</span><strong>第 ${state.day + 1} 天 ${formatClock(clockMinutes)}</strong></div>
@@ -97,16 +100,23 @@ export function mountTopbar(container, { speedContainer, sheet, onSpeedChange, o
         <div class="detail-row"><span>生物钟偏移</span><strong>${state.hiddenNeeds.N06 ?? 0}h</strong></div>
       </div>
       <div class="sheet-action-stack">
+        <button type="button" class="btn-plain sheet-primary-btn" data-act="openDocs">
+          红头公文留档（${docsCount} 条${pendingCount > 0 ? ` · 待阅 ${pendingCount}` : ''}）
+        </button>
         <button type="button" class="btn-danger-outline sheet-primary-btn" data-act="restart">重开新局</button>
       </div>
     `;
 
     sheet.open({
       title: '校长局务简报',
-      subtitle: '县第二中学 · 实时财务与状态明细',
+      subtitle: '县第二中学 · 实时财务与公文入口',
       bodyHtml,
       dismissible: true,
       onMount(bodyEl, { close }) {
+        bodyEl.querySelector('[data-act="openDocs"]').addEventListener('click', () => {
+          close();
+          if (typeof onOpenDocs === 'function') onOpenDocs();
+        });
         bodyEl.querySelector('[data-act="restart"]').addEventListener('click', () => {
           close();
           onRequestRestart();

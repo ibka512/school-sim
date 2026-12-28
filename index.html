@@ -16,67 +16,21 @@
   </head>
   <body>
     <main class="app-viewport">
-      <div class="phone-shell" id="app-shell">
+      <div class="phone-shell" id="app-shell" data-screen="campus">
         <header class="topbar" id="topbar"></header>
 
         <section class="campus-stage" aria-label="俯视像素校园地图">
           <canvas id="campus-canvas"></canvas>
-          <div class="campus-hint">点击建筑快捷操作</div>
+          <div class="campus-hint" id="campus-hint">点击建筑直达操作</div>
         </section>
 
         <section id="danmaku" aria-label="校园墙弹幕"></section>
 
-        <section class="planner-dock" aria-label="底部规划台">
-          <div class="panel-scroll" id="panel-content"></div>
+        <section class="planner-dock" aria-label="作息表设置主工作区">
+          <div class="panel-host" id="panel-content"></div>
         </section>
 
         <div class="speed-dock" id="speed-bar" aria-label="时间流速控制"></div>
-
-        <nav class="tab-bar" id="tab-bar" role="tablist" aria-label="功能分区">
-          <button type="button" role="tab" class="tab-btn is-active" data-tab="timetable" aria-selected="true">
-            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="17" rx="2" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-            <span class="tab-label">课表</span>
-          </button>
-          <button type="button" role="tab" class="tab-btn" data-tab="facilities" aria-selected="false">
-            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 21V9l8-5 8 5v12" />
-              <path d="M9 21v-6h6v6" />
-              <line x1="4" y1="21" x2="20" y2="21" />
-            </svg>
-            <span class="tab-label">厕所宿舍</span>
-          </button>
-          <button type="button" role="tab" class="tab-btn" data-tab="canteen" aria-selected="false">
-            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 11h16a8 8 0 0 1-16 0Z" />
-              <line x1="8" y1="7" x2="8" y2="4" />
-              <line x1="12" y1="7" x2="12" y2="3" />
-              <line x1="16" y1="7" x2="16" y2="4" />
-              <line x1="7" y1="20" x2="17" y2="20" />
-            </svg>
-            <span class="tab-label">食堂</span>
-          </button>
-          <button type="button" role="tab" class="tab-btn" data-tab="security" aria-selected="false">
-            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-            <span class="tab-label">手机安检</span>
-          </button>
-          <button type="button" role="tab" class="tab-btn" data-tab="docs" aria-selected="false">
-            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 3h9l4 4v14H6V3Z" />
-              <path d="M14 3v5h5" />
-              <line x1="9" y1="13" x2="15" y2="13" />
-              <line x1="9" y1="17" x2="15" y2="17" />
-            </svg>
-            <span class="tab-label">公文</span>
-          </button>
-        </nav>
 
         <div id="sheet-root"></div>
         <div id="modal-root"></div>
